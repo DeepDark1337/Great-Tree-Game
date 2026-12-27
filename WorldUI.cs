@@ -19,7 +19,8 @@ partial class Game {
  bool end=page=="ending",story=page=="lore";
  string title=end?"Хранитель мира":story?Atlas.Names[s.Realm]:"Осколок "+s.Shards+" из 5";
  string line=end?"Древо раскололось, когда мы стали забирать всё тепло, свет и воду ради одного сада. Теперь корни снова питают все земли. У арки открылся Остров фонарей. Вечером там ждут гостей.":story?Atlas.Lore[s.Realm]:Atlas.Fragments[s.Realm];
- Panel(296,381,848,337,30,Ink,Trim,246);Sprite(end?36:story?(s.Realm==2?30:s.Realm==3?31:s.Realm==4?32:23):17,415,592,161);
+ Panel(296,381,848,337,30,Ink,Trim,246);if(story)Resident(localResident[s.Realm],414,588,s.Realm==3?136:161,true);
+ else Sprite(end?36:17,415,592,161);
  Label(title,531,413,579,30,Gold);Label(line,530,471,552,19,White,false,146);
  if(ttl>0)Label(note,315,594,811,16,Mint,true);Button("Продолжить",582,641,297,Dismiss,true);return true;}
  Panel(297,96,846,625,32,Ink,Trim,249);Label(route?"Куда отправимся?":guide?"Путь хранителя":"Семена миров",344,123,559,30,Gold);

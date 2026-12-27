@@ -92,6 +92,6 @@ partial class Game {
   if(id==0)Animal(0,AnimalMotion.Wash(phase),x,y,0,false,.9);
   else if(id<3)Animal(id,AnimalMotion.Beat(id,animalClock),x,y,16+6*Math.Sin(animalClock*4+id),true,.9);
   else if(id==3)Animal(3,AnimalMotion.Sniff(phase),x,y,0,true,.9);
-  else Sprite(26+id,x,y+Math.Sin(t*2+id)*7,74,id==5);
+  else Resident(id==4?Una:id==5?Nori:Leia,x,y,id==4?61:id==5?68:95);
  }
 }

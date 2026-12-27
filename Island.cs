@@ -4,11 +4,12 @@ using System.Linq;
 static partial class Island {
  public static Save World;
  public static Point[] Spots { get{return World.Realm>1?Atlas.Nodes[World.Realm]:World.Forest?Woods:Farm;} }
- public static Point[] Woods={new Point(245,327),new Point(778,286),new Point(439,413),new Point(705,501),new Point(936,381),new Point(989,494),new Point(535,314),new Point(1080,305),new Point(1081,563),new Point(461,568),new Point(1193,232)};
+ public static Point[] Woods={new Point(245,327),new Point(793,410),new Point(439,413),new Point(705,501),new Point(936,381),new Point(989,494),new Point(535,314),new Point(1080,305),new Point(1081,563),new Point(461,568),new Point(1193,232)};
  public static string[] ForestLabels={"К арке фермы","Нева • травница","Огонь","Луна","Солнце","Собрать споры","Искра • дракон","Охра • лиса","Набрать воды","Грибная грядка","Пасека • медовая роса"};
+ public const int Mira=17;
  public static Point[] Farm=Enumerable.Range(0,8).Select(BedsView.Anchor).Concat(new[]{
  new Point(550,345),new Point(266,350),new Point(1150,356),
- new Point(345,511),new Point(487,511)}).Concat(Expansion.Lots).ToArray();
+ new Point(345,511),new Point(487,511)}).Concat(Expansion.Lots).Concat(new[]{new Point(382,383)}).ToArray();
  public static string[] Names={"Дом  ·  Спать до утра","Лавка Миры","Арка Древа","Плюша","Зефир"};
  static Point[] shore={new Point(130,315),new Point(420,265),new Point(1120,257),new Point(1320,308),new Point(1310,397),new Point(1210,475),new Point(1150,551),new Point(1030,620),new Point(828,673),new Point(630,666),new Point(483,619),new Point(330,586),new Point(160,543),new Point(120,438)};
  public static bool Free(double x,double y){
@@ -28,23 +29,34 @@ static partial class Island {
  if(!inside)return false;
  if(y<350&&x>408&&x<686||y<355&&x>170&&x<363||y<360&&x>1040&&x<1260)return false;
  if(y>414&&y<518&&x>261&&x<550)return false;
- return !BedsView.Blocks(x,y);
+ return Dist(x,y,Farm[Mira])>=31&&!BedsView.Blocks(x,y);
+ }
+ // A pre-0.3.9 save can occupy the new footprint of a resident.
+ public static void RestoreResidentSpace(Save save){
+  if(save.Realm>1)return;
+  Point p=save.Forest?Woods[1]:Farm[Mira];
+  if(Dist(save.X,save.Y,p)>=(save.Forest?43:31))return;
+  for(int d=1;d<=96;d++)foreach(int sign in new[]{1,-1}){
+   if(Free(save.X+sign*d,save.Y)){save.X+=sign*d;return;}
+   if(Free(save.X,save.Y+sign*d)){save.Y+=sign*d;return;}
+  }
  }
  public static int Nearest(double x,double y){
  int hit=-1;double d=114;
- for(int i=0;i<Spots.Length;i++){if(i>=13&&!World.Sites.Contains(i-13))continue;double n=Dist(x,y,Spots[i]);if(n<d){hit=i;d=n;}}
+ for(int i=0;i<Spots.Length;i++){if(i>=13&&i<Mira&&!World.Sites.Contains(i-13))continue;double n=Dist(x,y,Spots[i]);if(n<d){hit=i;d=n;}}
  return hit;
  }
  public static int Pick(int x,int y){
  if(World.Forest){
  for(int i=0;i<Spots.Length;i++){
   var p=Spots[i];
-  int height=i==0?170:i==1?127:World.Realm>1?112:88;
+  int height=i==0?170:i==1||i==4&&World.Realm==4||i==3&&World.Realm==5?127:World.Realm>1?112:88;
   if(Math.Abs(x-p.X)<(i==0?68:54)&&y>p.Y-height&&y<p.Y+26)return i;
   if(World.Realm==3&&i==2&&y>p.Y-92&&y<p.Y-44&&(x-p.X)*(World.Wind==1?1:-1)>0&&Math.Abs(x-p.X)<81)return i;
  }
  return -1;
  }
+ if(Math.Abs(x-Farm[Mira].X)<32&&y>Farm[Mira].Y-120&&y<Farm[Mira].Y+15)return Mira;
  for(int i=0;i<4;i++)if(World.Sites.Contains(i)&&Math.Abs(x-Expansion.Lots[i].X)<73&&y<=Expansion.Lots[i].Y+8&&y>=Expansion.Lots[i].Y-120)return 13+i;
  for(int i=7;i>=0;i--)if(BedsView.Contains(i,x,y,true))return i;
  for(int i=7;i>=0;i--){

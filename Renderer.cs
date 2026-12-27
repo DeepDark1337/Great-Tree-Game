@@ -44,7 +44,12 @@ partial class Game {
     try{
      if(s.Realm==0)PaintFarm();
      else if(s.Realm==1){
-      dc.DrawImage(forest,0,0,1440,810);
+      dc.InterpolationMode=InterpolationMode.HighQualityBicubic;
+      dc.PixelOffsetMode=PixelOffsetMode.HighQuality;
+      using(var attr=new ImageAttributes()){
+       attr.SetWrapMode(WrapMode.TileFlipXY);
+       dc.DrawImage(forest,new Rectangle(0,0,1440,810),0,0,forest.Width,forest.Height,GraphicsUnit.Pixel,attr);
+      }
       using(var shade=new SolidBrush(RGB(0x20273d,s.Song?12:37)))dc.FillRectangle(shade,0,0,1440,810);
      }else dc.DrawImage(worlds[s.Realm],0,0,1440,810);
     }finally{g=canvas;}

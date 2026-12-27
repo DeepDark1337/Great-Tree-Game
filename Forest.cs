@@ -15,13 +15,14 @@ partial class Game {
  new[]{25,197,130,128},new[]{184,200,162,131},new[]{382,179,137,175},
  new[]{9,371,159,151},new[]{189,356,160,174},new[]{359,361,176,168}};
  for(int i=0;i<9;i++){
+ if(i==5)continue; // The herbalist has her own animation sheet.
  var r=rects[i];int w=(int)(r[2]*f),h=(int)(r[3]*f);a[18+i]=new Bitmap(w,h);
  using(var gr=Graphics.FromImage(a[18+i]))using(var attr=new ImageAttributes()){
  var matrix=new ColorMatrix();matrix.Matrix33=1.35f;matrix.Matrix43=-.35f;
  attr.SetColorMatrix(matrix);
  gr.DrawImage(sheet,new Rectangle(0,0,w,h),(int)(r[0]*f),(int)(r[1]*f),w,h,GraphicsUnit.Pixel,attr);}
  }
- LiftMidtones(a[23],21); // Neva at the apothecary
+ Disposed+=(sender,args)=>forest.Dispose();
  }}
  void Travel(bool enter){
  hero.Stop();Menu("");s.Forest=enter;s.Realm=enter?1:0;s.X=enter?391:1010;s.Y=enter?371:401;
@@ -71,35 +72,20 @@ partial class Game {
   return s.Song||(i==3&&s.Sequence>0)||(i==4&&s.Sequence>1);
  }
  static readonly int[] gillLight={0xf0ac7e,0xb4d4ed,0xf4d996};
- // Restore a little detail under the window glare. Fade out this pass when
- // the traveller is close enough to illuminate (or stand in front of) Neva.
- void NevaAtDusk(double night,int height){
-  Point p=Island.Woods[1];
-  double clearance=Math.Max(Math.Abs(s.X-p.X)-106,Math.Abs(s.Y-p.Y)-136);
-  float opacity=(float)(.24*night*Math.Min(1,clearance/54));
-  if(opacity<=0)return;
-  var image=Miniature(23,(int)(height*1.35));
-  int w=height*a[23].Width/a[23].Height;
-  using(var attr=new ImageAttributes()){
-   attr.SetColorMatrix(new ColorMatrix{Matrix33=opacity});
-   g.DrawImage(image,new Rectangle(p.X-w/2,p.Y-height,w,height),
-    0,0,image.Width,image.Height,GraphicsUnit.Pixel,attr);
-  }
- }
  void ForestScene(){
   double night=1-s.Sun;
   BackgroundLayer();
   ForestGarden();
   for(int j=0;j<7;j++){double x=1242+Math.Sin(j*17)*17,y=409+(j*43+t*140)%106;Line(0xc9dfe8,x,y,x-4,y+14,2,46);}
-  int[] h={186,132,78,79,71,s.NextSpores>s.Clock?24:49,70,70};
+  int[] h={186,0,78,79,71,s.NextSpores>s.Clock?24:49,70,70};
   bool drawn=false;
   foreach(int i in Enumerable.Range(0,8).OrderBy(k=>Island.Woods[k].Y)){
    var p=Island.Woods[i];int x=p.X,y=p.Y;
    if(!drawn&&s.Y<y){DrawHero();drawn=true;}
    if(i>=6){ShowForestPet(i-4,x,y);continue;}
-   if(i==1)Shadow(x,y,54);
+   if(i==1){Resident(Neva,x,y,119);continue;}
    if(i>=2&&i<=4&&Resonates(i))Glow(x,y-26,65,gillLight[i-2],60);
-   if(i==1)Sprite(23,x,y,h[i]);else Grounded(i==0?2:FireCap+i-2,x,y,h[i]);
+   Grounded(i==0?2:FireCap+i-2,x,y,h[i]);
   }
   if(!drawn)DrawHero();
   Dusk(night*.93);
@@ -108,7 +94,7 @@ partial class Game {
    foreach(var p in new[]{new Point(795,45),new Point(329,107),new Point(76,190),new Point(804,195)})
     Glow(p.X,p.Y,92,0xffbb60,(int)(night*103));
    Glow(814,183,43,0xffbf6a,(int)(night*76));
-   NevaAtDusk(night,h[1]);
+
   }
   ForestVisitors();
   for(int i=1;i<=7;i++){

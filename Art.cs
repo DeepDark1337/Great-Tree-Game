@@ -9,7 +9,7 @@ partial class Game {
  Graphics g;Bitmap land;Bitmap[] a=new Bitmap[61];Bitmap portrait;
  Bitmap Read(string name){using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))using(var im=new Bitmap(stream))return new Bitmap(im);}
  void LoadArt(){
- LoadLandscape();LoadHero();LoadAnimalFrames();LoadWildlife();a[37]=Read("isle");
+ LoadLandscape();LoadHero();LoadResidents();LoadAnimalFrames();LoadWildlife();a[37]=Read("isle");
  Disposed+=(sender,args)=>{foreach(var item in scaled.Values)item.Dispose();ReleaseGround();};
  LoadExpansion();using(var bg=Read("land"))land=new Bitmap(bg,1440,810);
  Pave();
@@ -85,6 +85,8 @@ partial class Game {
  Action<double,Action> add=(y,f)=>order.Add(new KeyValuePair<double,Action>(y,f));
  for(int i=0;i<8;i++){int id=i;add(Island.Spots[i].Y+12,()=>Crop(id));}
  add(515,FrontFence);QueueAnimals(add);
+ var shopkeeper=Island.Farm[Island.Mira];
+ add(shopkeeper.Y,()=>Resident(Mira,shopkeeper.X,shopkeeper.Y,113));
  add(s.Y,DrawHero);
  int[] lamps={190,557,1184};int[] ly={529,615,473};
  for(int j=0;j<3;j++){int k=j;add(ly[k],()=>{Grounded(8,lamps[k],ly[k],104);});}
@@ -96,7 +98,9 @@ partial class Game {
  foreach(var p in new[]{new Point(478,262),new Point(584,175),new Point(641,212),new Point(272,260),new Point(552,290)}){Glow(p.X,p.Y,67,0xff9c38,134);Glow(p.X,p.Y,23,0xffdb7a,190);}
  if(s.Stage<5){Oval(0x201831,1150,269,98,116,186);for(int j=0;j<12;j++){double x=1101+9*j,y=252+Math.Sin(j*Math.PI/11)*26;Oval(0x221b2f,x,y,14,10);Oval(0xc09872,x,y,11,7);Oval(0x402f3c,x,y,7,4);}
  Panel(1136,270,28,26,6,0x694532,0xf7c483);Oval(0x24192b,1150,281,8,10);}
- else{Glow(1150,267,127,0x9072ff,180);Sprite(17,1150,308+7*Math.Sin(t*2),85);}
+ else{Glow(1150,267,127,0x9072ff,180);Resident(Lior,1150,315,76);}
+ if(s.Stage<5)Resident(Lior,1150,292,52);
+ if(hover==Island.Mira||target==Island.Mira)NamePlate("Мира",shopkeeper.X,shopkeeper.Y+2);
  if(s.Stage==6){
  Glow(1150,277,140,0x71ebfe,117);
  if(s.LightShow>0)using(var pen=new Pen(RGB(0xffebb6,(int)(s.LightShow*27)),7)){float r=(float)(6-s.LightShow)*220;g.DrawEllipse(pen,1150-r,270-r,r*2,r*2);}

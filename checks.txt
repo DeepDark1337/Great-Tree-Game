@@ -98,6 +98,68 @@ feathered contact True
 pen and path True
 wet soil shading True
 lantern texture True
+four poses 0 True
+sprite alpha 0/1 True
+sprite alpha 0/0 True
+sprite alpha 0/2 True
+sprite alpha 0/3 True
+four poses 1 True
+sprite alpha 1/0 True
+sprite alpha 1/1 True
+sprite alpha 1/2 True
+sprite alpha 1/3 True
+four poses 2 True
+sprite alpha 2/0 True
+sprite alpha 2/1 True
+sprite alpha 2/2 True
+sprite alpha 2/3 True
+four poses 3 True
+sprite alpha 3/0 True
+sprite alpha 3/1 True
+sprite alpha 3/2 True
+sprite alpha 3/3 True
+four poses 4 True
+sprite alpha 4/0 True
+sprite alpha 4/1 True
+sprite alpha 4/2 True
+sprite alpha 4/3 True
+four poses 5 True
+sprite alpha 5/0 True
+sprite alpha 5/1 True
+sprite alpha 5/2 True
+sprite alpha 5/3 True
+four poses 6 True
+sprite alpha 6/0 True
+sprite alpha 6/1 True
+sprite alpha 6/2 True
+sprite alpha 6/3 True
+click portrait in world 0 True
+solid feet 0 True
+restore by resident 0 True
+welcome from left 0 True
+turn without repeating 0 True
+click portrait in world 1 True
+solid feet 1 True
+restore by resident 1 True
+welcome from left 1 True
+turn without repeating 1 True
+click portrait in world 2 True
+solid feet 2 True
+welcome from left 2 True
+turn without repeating 2 True
+click portrait in world 3 True
+solid feet 3 True
+welcome from left 3 True
+turn without repeating 3 True
+click portrait in world 4 True
+solid feet 4 True
+welcome from left 4 True
+turn without repeating 4 True
+click portrait in world 5 True
+solid feet 5 True
+welcome from left 5 True
+turn without repeating 5 True
+native forest source True
 intro button True
 night hero on map 0 at 1280 True
 night hero on map 0 at 960 True
@@ -156,6 +218,8 @@ water 7 True
 harmony True
 route 10 True
 awaken True
+route 17 True
+talk to Mira outside shop True
 route 9 True
 shop True
 route 8 True

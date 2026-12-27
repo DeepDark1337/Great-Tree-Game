@@ -13,7 +13,7 @@ partial class Game:Form {
  static Size[] sizes={new Size(1280,720),new Size(960,540),new Size(1600,900),new Size(1920,1080)};
  float ScaleGame{get{return Math.Min(ClientSize.Width/1440f,ClientSize.Height/810f);}}
  public Game(Save state){
- s=state;Island.World=s;BedsView.RestorePosition(s);Text="Осколки Великого Древа   •   Ласточкина высота";SetStyle(ControlStyles.Opaque|ControlStyles.AllPaintingInWmPaint,true);BackColor=Color.Black;StartPosition=FormStartPosition.CenterScreen;MinimumSize=new Size(800,490);
+ s=state;Island.World=s;BedsView.RestorePosition(s);Island.RestoreResidentSpace(s);Text="Осколки Великого Древа   •   Ласточкина высота";SetStyle(ControlStyles.Opaque|ControlStyles.AllPaintingInWmPaint,true);BackColor=Color.Black;StartPosition=FormStartPosition.CenterScreen;MinimumSize=new Size(800,490);
  Disposed+=(sender,args)=>DropCanvas();
  LoadArt();ApplySize();page=s.Intro?"intro":"";
  Shown+=(a,b)=>{if(!Environment.GetCommandLineArgs().Contains("--test"))StartFrames();};
@@ -38,6 +38,7 @@ partial class Game:Form {
  auto+=dt;if(auto>25)SaveNow();
  Garden.Tick(s,dt);
  AdvanceAnimals(dt);
+ AdvanceResidents(dt);
  double dx=(Held(3,Keys.Right)?1:0)-(Held(1,Keys.Left)?1:0),dy=(Held(2,Keys.Down)?1:0)-(Held(0,Keys.Up)?1:0);
  if(dx!=0||dy!=0)CancelRoute();
  double speed=(s.Fast?370:252)*dt;
@@ -61,6 +62,7 @@ partial class Game:Form {
  if(i<0||Island.Dist(s.X,s.Y,dest)>116){Say("Подойди ближе или щёлкни по объекту");return;}
  if(s.Realm>1){RealmAct(i);return;}
  if(s.Forest){ForestAct(i);return;}
+ if(i==Island.Mira){Menu("mira");return;}
  if(i>=13){int plan=Array.IndexOf(s.Sites,i-13);if(plan>=0)Menu(plan==1?"mix":"build");return;}
  int before=s.Stage;
  if(i<8){

@@ -27,7 +27,7 @@ partial class Game{
  OnMouseDown(new MouseEventArgs(MouseButtons.Left,1,(int)(ClientSize.Width/2+(x-720)*ScaleGame),(int)(ClientSize.Height/2+(y-405)*ScaleGame),0));
  }
  void PlayTest(){
- if(Environment.GetCommandLineArgs().Contains("--bench")){Benchmark();return;}if(Environment.GetCommandLineArgs().Contains("--visual")){CheckLight();return;}CheckMotion();CheckHero();if(Environment.GetCommandLineArgs().Contains("--hero")){HeroFrames();return;}if(Environment.GetCommandLineArgs().Contains("--pen")){PenFrames();return;}Check(Visible&&Environment.Is64BitProcess,"x64 window");CheckLandmarks();Snap("intro");ClickAt(721,661);Check(!s.Intro&&page=="","intro button");Snap("start");CheckNightViews();
+ if(Environment.GetCommandLineArgs().Contains("--bench")){Benchmark();return;}if(Environment.GetCommandLineArgs().Contains("--visual")){CheckLight();return;}CheckMotion();CheckHero();if(Environment.GetCommandLineArgs().Contains("--hero")){HeroFrames();return;}if(Environment.GetCommandLineArgs().Contains("--pen")){PenFrames();return;}Check(Visible&&Environment.Is64BitProcess,"x64 window");CheckLandmarks();CheckResidents();Snap("intro");ClickAt(721,661);Check(!s.Intro&&page=="","intro button");Snap("start");CheckNightViews();
  OnKeyDown(new KeyEventArgs(Keys.F3));OnKeyUp(new KeyEventArgs(Keys.F3));Check(showFps,"FPS counter on");
  OnKeyDown(new KeyEventArgs(Keys.F3));OnKeyUp(new KeyEventArgs(Keys.F3));Check(!showFps,"FPS counter off");
  RenderWindow();var priorHud=hudTiles[2];var baseLayer=scenery;
@@ -50,7 +50,7 @@ partial class Game{
  Visit(0);Check(s.Stage==3&&hero.Action==Gesture.Gather,"harvest");Visit(11);Check(s.Stage==4&&hero.Action==Gesture.Offer,"rabbit");Check(s.Harvest==1&&s.Bag.Fruit.Sum()==0,"single harvest and treat");
  for(int i=0;i<8;i++){SelectSlot(1+i%5);Visit(i);SelectSlot(0);Visit(i);Check(s.Beds[i].Water,"water "+i);}
  Check(s.Stage==5,"harmony");for(int n=0;n<210;n++)UpdateGame(.1);ttl=0;Snap("garden");
- Visit(10);Check(s.Stage==6,"awaken");Snap("win");Dismiss();Visit(9);Check(page=="shop","shop");Snap("shop");Dismiss();
+ Visit(10);Check(s.Stage==6,"awaken");Snap("win");Dismiss();Visit(Island.Mira);Check(page=="mira","talk to Mira outside shop");Snap("Mira");Dismiss();Visit(9);Check(page=="shop","shop");Snap("shop");Dismiss();
  Visit(8);Check(page=="home","home");Garden.Rest(s);Dismiss();Check(s.Beds.All(b=>b.Ripe),"sleep");
  Visit(1);Visit(12);Check(s.Pets[1].Home,"sheep");Visit(3);Check(s.Bag.Trade(3,true)&&s.Bag.Trade(3,false),"trade");
  Check(SaveNow(),"save");SaveNow();var back=Storage.Read();Check(back.Stage==6&&back.X==s.X&&back.Pets[1].Home&&back.Beds[4].Ripe,"reload");

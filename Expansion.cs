@@ -34,7 +34,7 @@ static class Expansion {
  }
  public static string Goal(Save s){
  if(s.Stage<6)return Book.Hints[s.Stage];
- if(!s.Met)return s.Forest?"Найди травницу Неву на севере поляны.":"Пройди через арку к травнице Неве.";
+ if(!s.Met)return s.Forest?"Найди травницу Неву на поляне у тропинки.":"Пройди через арку к травнице Неве.";
  if(!s.Song&&!s.Forest)return "Вернись в лес через арку. Нева ждёт тебя.";
  if(!s.Song)return "Повтори мелодию трёх грибов по подсказке Невы.   "+s.Sequence+" / 3";
  if(s.Reward)return Atlas.Goal(s);

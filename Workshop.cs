@@ -5,7 +5,7 @@ partial class Game {
  void ForestMap(){
  g.DrawImage(forest,345,198,750,422);
  for(int i=0;i<8;i++){var p=Island.Woods[i];int x=345+(int)(p.X*.52),v=198+(int)(p.Y*.52);
- Sprite(new[]{2,23,24,24,24,24,21,22}[i],x,v,54);
+ if(i==1)Resident(Neva,x,v,54,true);else Sprite(new[]{2,0,24,24,24,24,21,22}[i],x,v,54);
  Label(Island.ForestLabels[i].Split(' ')[0],x-60,v,120,15,White,true);}
  Oval(Gold,345+s.X*.52,198+s.Y*.52,19,19);Oval(Ink,345+s.X*.52,198+s.Y*.52,10,10);
  Label("На западе — дорога домой. На востоке растут лесные споры.",345,638,750,17,Gold,true);
@@ -47,7 +47,7 @@ partial class Game {
  for(int i=2;i<4;i++)Label(Book.Pets[i]+"   •   "+Book.Habits[i]+"   •   "+(s.Pets[i].Home?"Сытость "+(int)s.Pets[i].Joy+" %":"Ждёт в лесу"),349,557+(i-2)*37,750,18,Mint);
  }else{
  bool mira=page=="mira";
- Sprite(mira?1:23,472,488,mira?182:246);
+ Resident(mira?Mira:Neva,472,488,237,true);
  int friend=mira?s.Mira:s.Fern;
  Label("Дружба   "+friend+" / 3",620,218,449,20,Mint);
  string speech=mira?(friend==0?"Бабушка продавала здесь семена. После раскола она сняла колокольчик с лавки. Сказала, что без птиц ему некому звенеть. Поможешь вернуть музыку?":friend==1?"Принеси поющий подсолнух. Я посажу его у прилавка и снова повешу колокольчик.":friend==2?"Слышишь? Птицы уже вернулись. Покажи мне Солнцекат из тыквы и жар-лилии. Бабушка считала этот гибрид сказкой.":"Вчера я положила Солнцекат на окно. Всю ночь у лавки грелись мотыльки. Кажется, бабушкина сказка продолжается.") :

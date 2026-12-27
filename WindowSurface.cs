@@ -45,6 +45,28 @@ sealed class WindowSurface:IDisposable {
   });
   return true;
  }
+ // Undo a fraction of the existing blue tint inside a small soft-edged
+ // disc. Only touch the already composited, opaque portion of this DIB.
+ public unsafe void ReflectedLight(int cx,int cy,int radius,int alpha){
+  if(prior==IntPtr.Zero||pixels==IntPtr.Zero||radius<1||alpha<1)return;
+  int width=Frame.Width,edge=radius*radius;
+  double strength=.64*alpha/(256-alpha);
+  int left=Math.Max(0,cx-radius),right=Math.Min(width,cx+radius);
+  int bottom=Math.Min(Frame.Height,cy+radius);
+  for(int y=Math.Max(0,cy-radius);y<bottom;y++){
+   int dy=y-cy;
+   byte* p=(byte*)pixels+4*(y*width+left);
+   for(int x=left;x<right;x++,p+=4){
+    int dx=x-cx,inside=edge-dx*dx-dy*dy;
+    if(inside<=0)continue;
+    double f=(double)inside/edge;
+    int k=(int)(strength*f*f*256);
+    p[0]=(byte)Math.Max(0,Math.Min(255,p[0]+(((p[0]-56)*k)>>8)));
+    p[1]=(byte)Math.Max(0,Math.Min(255,p[1]+(((p[1]-21)*k)>>8)));
+    p[2]=(byte)Math.Max(0,Math.Min(255,p[2]+(((p[2]-17)*k)>>8)));
+   }
+  }
+ }
  public Bitmap Frame{get;private set;}
  public WindowSurface(int w,int h){
   var info=new Header{size=40,width=w,height=-h,planes=1,bits=32};

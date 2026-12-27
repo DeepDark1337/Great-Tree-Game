@@ -44,6 +44,7 @@ partial class Game {
    b=new Bitmap(width,height,PixelFormat.Format32bppPArgb);
    using(var dc=Graphics.FromImage(b)){
     dc.PixelOffsetMode=PixelOffsetMode.HighQuality;
+    if(id>=700&&id<728)dc.InterpolationMode=InterpolationMode.HighQualityBicubic;
     dc.DrawImage(src,flip?width:0,0,flip?-width:width,height);
    }
    Keep(key,b);
@@ -103,5 +104,15 @@ partial class Game {
   }
   g.DrawImageUnscaled(veil,x,y);
   g.Restore(state);
+  // A soft pool of reflected light keeps the face readable without drawing
+  // a second copy of the character on top of a passing hero.
+  Point p=Island.Spots[residentSpot[s.Realm]];
+  double falloff=Math.Min(1,(Island.Dist(s.X,s.Y,p)-96)/95);
+  if(falloff>0){
+   canvas.Flush(FlushIntention.Sync);
+   int high=s.Realm==2||s.Realm==3?49:73;
+   surface.ReflectedLight((int)(ox+p.X*zoom),(int)(oy+(p.Y-high)*zoom),
+    (int)(99*zoom),(int)(alpha*falloff));
+  }
  }
 }

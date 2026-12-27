@@ -59,6 +59,7 @@ partial class Game {
  if(ttl>0)msg=note;
  else if(id>=0){
  if(s.Forest)msg=s.Realm>1?Atlas.Labels[s.Realm][id]:Island.ForestLabels[id];
+ else if(id==Island.Mira)msg="Мира  ·  поговорить";
  else if(id>=13)msg=Expansion.Plans[Array.IndexOf(s.Sites,id-13)];
  else if(id>=8){msg=Island.Names[id-8];if(id>=11)msg+=s.Pets[id-11].Gifts>0?"  ·  забрать шерсть":"  ·  угостить плодом";}
  else{var b=s.Beds[id];msg=b.Kind<0?"Свободная грядка  ·  семена [2–6]":Book.Plants[b.Kind].Name+"  ·  "+(b.Ripe?"собрать":!b.Water?"нужна лейка [1]":(int)(100*b.Age/Book.Plants[b.Kind].Time)+" %");}
@@ -74,7 +75,7 @@ partial class Game {
  Panel(297,y,846,small?343:625,32,Ink,Trim,249);
  if(small){
  string title=page=="intro"?"Осколки Великого Древа":page=="home"?"У камина":"Первый осколок   •   Созвучие";
- Sprite(page=="home"?0:17,407,548,140);
+ if(page=="intro")Resident(Lior,407,548,130,true);else Sprite(page=="home"?0:17,407,548,140);
  Label(title,505,409,600,30,Gold);
  Label(page=="intro"?"Я Лиор, хранитель острова. Тебе достался сад у старой арки. Когда Древо раскололось, его корни уснули. Давай разбудим их! Выбери семена внизу и щёлкни по грядке.":page=="home"?"Поспать до семи утра? Силы восстановятся, а политые растения продолжат расти.":"Слышишь, как гудят корни? Два разных растения вернули саду голос. Арка зажглась, на склоне распустились цветы. Коснись арки ещё раз, чтобы войти в Грибной лес.",505,464,582,19,White,false,128);
  Label(page=="intro"?"Ходьба — WASD или стрелки. Щелчок — подойти и действовать.":page=="home"?"Esc   Вернуться в сад":"Награда   +35 монет   •   1 из 5",339,593,762,16,Mint,true);
@@ -102,7 +103,7 @@ partial class Game {
  for(int i=0;i<6;i++){int row=293+i*45;Label(Book.Axes[i],345,row,198,17);
  for(int j=0;j<2;j++){int x=547+j*277;var v=(j==0?s.West:s.East)[i];Line(0x584357,x,row+14,x+191,row+14,12);Line(j==0?0x91d8bf:0xc6acfd,x,row+14,x+v*1.91,row+14,10);Label(((int)v).ToString(),x+207,row,45,16);}}
  Label("Западные грядки",543,262,230,15,Mint);Label("Восточные грядки",819,262,240,15,Gold);
- Label("Нева   "+s.Fern+" / 3      •      Мира   "+s.Mira+" / 3      •      Знакомство с Мирой — в лавке",348,661,756,16,Gold);
+ Label("Нева   "+s.Fern+" / 3      •      Мира   "+s.Mira+" / 3      •      Мира ждёт у лавки",348,661,756,16,Gold);
  Label("Луна выше 35 зовёт ночных мотыльков и даёт +2 монеты за сбор ночью. Тепло выше 44 привлекает бабочек. Облака выше 26 поднимают островки и ускоряют добычу шерсти. Свойства культур — в рюкзаке [I].",345,557,747,17,White,false,100);
  }else if(page=="map"){
  if(s.Forest){RealmMap();return;}

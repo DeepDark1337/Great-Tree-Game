@@ -22,8 +22,9 @@ partial class Game {
  void BeginPhase(){
   samples.Clear();skip=18;
   ClientSize=sizes[timingPhase<2?0:3];
-  s.Clock=timingPhase==4?17.95:timingPhase%2==0?12:22;
-  s.X=705;s.Y=420;down.Clear();down.Add(Keys.Right);
+  s.Clock=timingPhase==4?17.95:timingPhase==1||timingPhase==3||timingPhase==6?22:12;
+  bool woods=timingPhase>=5;s.Forest=woods;s.Realm=woods?1:0;
+  s.X=705;s.Y=woods?323:420;down.Clear();down.Add(Keys.Right);
  }
  void RecordFrame(){
   double now=watch.Elapsed.TotalMilliseconds;
@@ -38,9 +39,9 @@ partial class Game {
   samples.Sort();
   File.AppendAllText("checks.txt",string.Format(CultureInfo.InvariantCulture,
    "{0} {1} {2:F1} fps, p95 interval {3:F2} ms, frames >33.4ms {4}/{5}\r\n",
-   ClientSize.Width,timingPhase==4?"sunset":timingPhase%2==0?"day":"night",1000/samples.Average(),samples[170],samples.Count(v=>v>33.4),samples.Count));
+   ClientSize.Width,timingPhase==5?"forest-day":timingPhase==6?"forest-night":timingPhase==4?"sunset":timingPhase%2==0?"day":"night",1000/samples.Average(),samples[170],samples.Count(v=>v>33.4),samples.Count));
   Snap("timing"+timingPhase);
-  if(++timingPhase<5)BeginPhase();
+  if(++timingPhase<7)BeginPhase();
   else{
    timingRun=false;StopFrames();File.AppendAllText("checks.txt","PASS");
    BeginInvoke(new Action(Close));

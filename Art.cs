@@ -6,10 +6,10 @@ using System.Linq;
 using System.Reflection;
 using System.Collections.Generic;
 partial class Game {
- Graphics g;Bitmap land;Bitmap[] a=new Bitmap[18];Bitmap portrait;
+ Graphics g;Bitmap land;Bitmap[] a=new Bitmap[27];Bitmap portrait;
  Bitmap Read(string name){using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))using(var im=new Bitmap(stream))return new Bitmap(im);}
  void LoadArt(){
- using(var bg=Read("land"))land=new Bitmap(bg,1440,810);
+ LoadExpansion();using(var bg=Read("land"))land=new Bitmap(bg,1440,810);
  int[][] boxes={
  new[]{6,4,179,172},new[]{192,23,163,151},new[]{366,12,171,166},
  new[]{50,183,96,174},new[]{224,183,100,174},new[]{406,183,101,174},
@@ -56,12 +56,13 @@ partial class Game {
  for(int j=-1;j<=1;j++){
  double X=x+30*j+Math.Sin(t*2+i+j)*1.4,Y=y+10-j*6;
  Shadow(X,Y,34);if(b.Kind==0||b.Kind==4)Glow(X,Y-13,39,b.Kind==0?0x88caff:0xff8424,(int)(145*k));
- Sprite(k<.32?14:9+b.Kind,X,Y,(j==0?1:.76)*(b.Water?25+44*k:17));
+ Sprite(k<.32?14:CropIcon(b.Kind),X,Y,(j==0?1:.76)*(b.Water?25+44*k:17));
  }
  if(!b.Water){Oval(0x28233a,x,y-34,26,26);Sprite(15,x,y-24,20);}
  else if(b.Ripe){Label("✦",x-13,y-94+3*Math.Sin(t*3),26,24,Gold,true);}
  else {Line(0x301f2c,x-19,y+19,x+19,y+19,6);Line(0xa6e7a1,x-19,y+19,x-19+38*k,y+19,4);}
- if(b.Kind==2&&k>.3)Label("♫",x+17,y-60-16*Math.Sin(t),30,21,Gold,true);
+ if(b.Kind==5&&s.Sun>.35&&!Expansion.Covered(s,i))Label("z Z",x-10,y-68,44,17,White,true);
+ if((b.Kind==2||b.Kind==6)&&k>.3)Label("♫",x+17,y-60-16*Math.Sin(t),30,21,Gold,true);
  }
  void Critter(int i){
  var pet=s.Pets[i];double z=t*(i==0?1.4:.8);
@@ -93,7 +94,8 @@ partial class Game {
  }
  }
  void Scene(){
- g.DrawImageUnscaled(land,0,0);
+ if(s.Forest){ForestScene();return;}
+ g.DrawImage(land,0,0,1440,810);
  for(int j=0;j<18;j++){double X=30+(j*427+t*8)%1500,Y=29+(j*29)%95;Oval(0xffecf5,X,Y,182,26,21);}
  for(int j=0;j<40;j++){double q=(t*.45+j*.126)%1;Oval(0xe6feff,150+q*178+Math.Cos(j*12)*26,613+q*74+Math.Sin(j*7)*14,8,3,170);}
  Shadow(550,333,376);Sprite(0,550,350,315);
@@ -117,6 +119,7 @@ partial class Game {
  add(s.Y,()=>{Shadow(s.X,s.Y,67);int step=(int)(walk/19)%4;if(s.Sun>=.95)Sprite(moving&&step%2==1?(step==1?4:5):3,s.X,s.Y-(moving?Math.Abs(Math.Sin(walk/12))*5:0),118+Math.Sin(t*3)*1.1,facing<0);});
  int[] lamps={190,557,1184};int[] ly={529,615,473};
  for(int j=0;j<3;j++){int k=j;add(ly[k],()=>{Shadow(lamps[k]-12,ly[k],50);Sprite(8,lamps[k],ly[k],104);});}
+ Buildings(add);
  foreach(var item in order.OrderBy(p=>p.Key))item.Value();
  double night=1-s.Sun;
  using(var shade=new SolidBrush(RGB(0x111538,(int)(night*123))))g.FillRectangle(shade,0,0,1440,810);
@@ -137,4 +140,3 @@ partial class Game {
  if(path.Count>0){var p=path.Last();Oval(0xffeda3,p.X,p.Y,22,11,160);}
  }
 }
-

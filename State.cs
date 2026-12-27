@@ -10,35 +10,38 @@ public class Pet {
  public bool Home; public double Joy=50,Work,X,Y; public int Gifts;
 }
 public class Bag {
- public int[] Seeds={3,4,2,2,2},Fruit=new int[5]; public int Gold=25,Wool;
+ public int[] Seeds={3,4,2,2,2,0,0,0},Fruit=new int[8]; public int Gold=25,Wool;
  public bool Trade(int i,bool sell){
  var p=Book.Plants[i];
  if(sell){if(Fruit[i]==0)return false;Fruit[i]--;Gold+=p.Price;}
- else {if(Gold<p.Buy)return false;Gold-=p.Buy;Seeds[i]++;}
+ else {if(p.Buy==0||Gold<p.Buy)return false;Gold-=p.Buy;Seeds[i]++;}
  return true;
  }
 }
 public class Save {
- public int Version=1,Stage,Harvest,Slot=2,Size,Flowers;public bool Intro=true,Full,Fast;
+ public bool Forest,Met,Song,Reward,Can,MirGift; public int Mira,Fern,Sequence,Spore,Special=5; public int[] Sites={-1,-1,-1,-1}; public double NextSpores; public int Version=2,Stage,Harvest,Slot=2,Size,Flowers;public bool Intro=true,Full,Fast;
  public int[] Bind={87,65,83,68,69};
  public double X=705,Y=420,Energy=100,Clock=17,LightShow;
  public Bag Bag=new Bag();
- public Pet[] Pets={new Pet(),new Pet()};
+ public Pet[] Pets={new Pet(),new Pet(),new Pet(),new Pet()};
  public Bed[] Beds=Enumerable.Range(0,8).Select(i=>new Bed()).ToArray();
  public double[] Climate=new double[6],West=new double[6],East=new double[6];
- public bool[] Discovered=new bool[5];
+ public bool[] Discovered=new bool[8];
  public double Hour{get{return Clock%24;}}
  public double Sun{get{return Math.Min(1,Math.Max(0,.5+Math.Sin((Hour-6)*Math.PI/12)*1.6));}}
 }
 static class Storage {
- public static string FileName=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GreatTreeShards","island.xml");
+ public static string FileName=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GreatTreeShards","island-v2.xml");
+ public static string Original=Path.Combine(Path.GetDirectoryName(FileName),"island.xml");
  static XmlSerializer xml=new XmlSerializer(typeof(Save));
  public static Save Read(){
- foreach(string f in new[]{FileName,FileName+".bak"})if(File.Exists(f))try{
- using(var r=File.OpenRead(f)){var s=(Save)xml.Deserialize(r);if(s.Version>1)throw new NotSupportedException("Сохранение из более новой версии игры.");
- if(s.Version==1&&s.Beds.Length==8&&s.Stage>=0&&s.Stage<=6&&s.Beds.All(b=>b.Kind>=-1&&b.Kind<5))return s;}
+ var src=File.Exists(FileName)||File.Exists(FileName+".bak")?FileName:Original;
+ foreach(string f in new[]{src,src+".bak"})if(File.Exists(f))try{
+ using(var r=File.OpenRead(f)){var s=(Save)xml.Deserialize(r);if(s.Version>2)throw new NotSupportedException("Сохранение из более новой версии игры.");
+ if(s.Version==1){ Array.Resize(ref s.Bag.Seeds,8);Array.Resize(ref s.Bag.Fruit,8);Array.Resize(ref s.Discovered,8);Array.Resize(ref s.Pets,4);s.Pets[2]=new Pet();s.Pets[3]=new Pet();s.Version=2;}
+ if(s.Version==2&&s.Beds.Length==8&&s.Stage>=0&&s.Stage<=6&&s.Beds.All(b=>b.Kind>=-1&&b.Kind<8))return s;}
  }catch(NotSupportedException){throw;}catch{}
- if(File.Exists(FileName)||File.Exists(FileName+".bak"))throw new IOException("Не удалось прочесть сохранение и резервную копию. Файлы сохранены.");
+ if(File.Exists(src)||File.Exists(src+".bak"))throw new IOException("Не удалось прочесть сохранение и резервную копию. Файлы сохранены.");
  return new Save();
  }
  public static void Write(Save s){

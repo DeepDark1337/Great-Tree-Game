@@ -9,12 +9,12 @@ partial class Game{
  using(var b=new Bitmap(ClientSize.Width,ClientSize.Height)){using(var gr=Graphics.FromImage(b))OnPaint(new PaintEventArgs(gr,ClientRectangle));b.Save(name+".png");}
  }
  void Visit(int i){
- var p=Island.Spots[i];Go(p.X,p.Y);for(int n=0;n<500&&target>=0;n++){UpdateGame(.03);if(!Island.Free(s.X,s.Y))throw new Exception("collision");}
- Check(Island.Dist(s.X,s.Y,p)<=116,"route "+i);
+ bool previous=s.Forest;var p=Island.Spots[i];Go(p.X,p.Y);for(int n=0;n<500&&target>=0;n++){UpdateGame(.03);if(!Island.Free(s.X,s.Y))throw new Exception("collision");}
+ Check(previous!=s.Forest||Island.Dist(s.X,s.Y,p)<=116,"route "+i);
  }
  static void RunTests(){
  try{
- Storage.FileName=Path.GetFullPath("test.xml");File.WriteAllText("checks.txt","");
+ Storage.Original=Path.GetFullPath("old.xml");Storage.FileName=Path.GetFullPath("test.xml");File.WriteAllText("checks.txt","");
  var game=new Game(new Save());
  game.Shown+=(o,e)=>game.BeginInvoke(new Action(()=>{try{game.PlayTest();}catch(Exception ex){File.AppendAllText("checks.txt",ex.ToString());}game.Close();}));
  Application.Run(game);
@@ -44,11 +44,40 @@ partial class Game{
  Visit(8);Check(page=="home","home");Garden.Rest(s);Dismiss();Check(s.Beds.All(b=>b.Ripe),"sleep");
  Visit(1);Visit(12);Check(s.Pets[1].Home,"sheep");Visit(3);Check(s.Bag.Trade(3,true)&&s.Bag.Trade(3,false),"trade");
  Check(SaveNow(),"save");SaveNow();var back=Storage.Read();Check(back.Stage==6&&back.X==s.X&&back.Pets[1].Home&&back.Beds[4].Ripe,"reload");
- File.WriteAllText(Storage.FileName,"bad xml");Check(Storage.Read().Version==1,"backup");SaveNow();
+ File.WriteAllText(Storage.FileName,"bad xml");Check(Storage.Read().Version==2,"backup");SaveNow();
  foreach(var z in sizes){ClientSize=z;Snap("screen"+z.Width);ClickAt(1210,47);Check(page=="journal","journal click "+z.Width);Dismiss();}
  s.Full=true;ApplySize();Check(FormBorderStyle==FormBorderStyle.None&&Bounds==Screen.FromControl(this).Bounds,"fullscreen");s.Full=false;ApplySize();
  Menu("journal");Snap("journal");Menu("pause");Snap("pause");
+ Dismiss();Visit(10);Check(s.Forest,"portal enter");ttl=0;Snap("forest");
+ Visit(1);Check(s.Met&&page=="fern","meet herbalist");Snap("fern");Dismiss();
+ Visit(2);Check(s.Sequence==0,"wrong note resets");Visit(3);Visit(4);Visit(2);Check(s.Song,"melody");
+ Visit(5);Visit(6);Visit(7);Check(s.Pets[2].Home&&s.Pets[3].Home,"dragon fox");
+ SaveNow();var loaded=Storage.Read();Check(loaded.Forest&&loaded.Song&&loaded.Pets[3].Home,"forest reload");
+ Visit(0);Check(!s.Forest,"portal return");
+ Menu("build");Snap("build");ClickAt(960,380);ClickAt(764,300);Check(s.Sites[1]==0,"workshop placement");
+ Menu("build");ClickAt(960,280);ClickAt(939,301);Check(s.Sites[0]==1,"greenhouse");
+ int balance=s.Bag.Gold;Expansion.Place(s,0,2);Check(s.Sites[0]==2&&s.Bag.Gold==balance&&Expansion.Covered(s,0),"move free");
+ Expansion.Place(s,0,1);Visit(13);Check(page=="mix","walk workshop");Snap("mix");ClickAt(917,298);Check(s.Bag.Seeds[6]==0,"missing fruit");Dismiss();
+ Visit(0);Visit(2);Visit(13);ClickAt(930,303);Check(s.Bag.Seeds[6]==2,"cross");Dismiss();
+ Menu("rare");Snap("rare");ClickAt(918,369);Check(s.Slot==8&&s.Special==6,"select hybrid");
+ Visit(0);SelectSlot(0);Visit(0);Garden.Rest(s);Visit(0);Check(s.Bag.Fruit[6]==1,"hybrid harvest");
+ Visit(10);Visit(1);ClickAt(806,564);Check(s.Reward&&s.Fern==3,"quest reward");Dismiss();Visit(0);
+ Visit(9);ClickAt(929,621);ClickAt(755,564);Check(s.Mira==1,"Mira story");Dismiss();
+ Visit(7);Visit(9);ClickAt(929,621);ClickAt(755,564);Check(s.Mira==2,"Mira sunflower");Dismiss();
+ Expansion.Place(s,2,2);Expansion.Place(s,3,3);Check(s.Sites.All(z=>z>=0),"all structures");
+ s.Clock=24*Math.Floor(s.Clock/24)+17;ttl=0;Snap("estate");
+ Visit(4);SelectSlot(4);Visit(3);SelectSlot(0);Visit(3);Garden.Rest(s);Visit(3);Visit(13);ClickAt(926,404);Check(s.Bag.Seeds[7]==4,"solar hybrid");if(s.Bag.Wool<1){Dismiss();Visit(12);Visit(13);}ClickAt(970,551);Check(s.Can,"watering upgrade");Dismiss();
+ Menu("rare");ClickAt(911,466);Visit(1);SelectSlot(2);Visit(0);SelectSlot(0);Visit(1);Check(s.Beds[0].Water&&s.Beds[1].Water,"group irrigation");Garden.Rest(s);Visit(1);Check(s.Bag.Fruit[7]>0,"solar harvest");
+ Visit(9);ClickAt(970,618);ClickAt(765,566);Check(s.Mira==3,"Mira finale");Dismiss();
+ Visit(10);ttl=0;Snap("restored");Visit(0);
+ var trial=new Save{Clock=12};trial.Beds[0]=new Bed{Kind=5,Water=true};Garden.Tick(trial,1);Check(trial.Beds[0].Age==0,"dormant day");
+ trial.Sites[0]=0;Garden.Tick(trial,1);Check(trial.Beds[0].Age>0,"greenhouse mushroom");
+ trial.Sites[0]=-1;trial.Clock=22;trial.Beds[0].Age=0;Garden.Tick(trial,1);Check(trial.Beds[0].Age>0,"night mushroom");
+ Check(SaveNow(),"v2 save");var v2=Storage.Read();Check(v2.Can&&v2.Reward&&v2.Mira==3&&v2.Sites.SequenceEqual(s.Sites),"v2 restore");
+ var old=new Save{Version=1,Stage=6,Harvest=22};old.Pets=old.Pets.Take(2).ToArray();old.Bag.Seeds=new[]{1,2,3,4,5};old.Bag.Fruit=new int[5];old.Discovered=new bool[5];
+ Storage.FileName=Storage.Original;Storage.Write(old);Storage.FileName=Path.GetFullPath("converted.xml");
+ var converted=Storage.Read();Check(converted.Version==2&&converted.Stage==6&&converted.Harvest==22&&converted.Pets.Length==4&&converted.Bag.Seeds.Length==8&&converted.Bag.Seeds[4]==5,"v1 migration");
+ Storage.FileName=Path.GetFullPath("test.xml");
  File.AppendAllText("checks.txt","PASS");
  }
 }
-

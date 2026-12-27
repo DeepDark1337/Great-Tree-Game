@@ -13,7 +13,7 @@ partial class Game:Form {
  static Size[] sizes={new Size(1280,720),new Size(960,540),new Size(1600,900),new Size(1920,1080)};
  float ScaleGame{get{return Math.Min(ClientSize.Width/1440f,ClientSize.Height/810f);}}
  public Game(Save state){
- s=state;Text="Осколки Великого Древа   •   Ласточкина высота";DoubleBuffered=true;BackColor=Color.Black;StartPosition=FormStartPosition.CenterScreen;MinimumSize=new Size(800,490);
+ s=state;Island.World=s;Text="Осколки Великого Древа   •   Ласточкина высота";DoubleBuffered=true;BackColor=Color.Black;StartPosition=FormStartPosition.CenterScreen;MinimumSize=new Size(800,490);
  LoadArt();ApplySize();page=s.Intro?"intro":"";
  timer.Interval=16;timer.Tick+=(a,b)=>{double n=watch.Elapsed.TotalSeconds;double dt=Math.Min(.1,n-last);last=n;UpdateGame(dt);Invalidate();};
  Shown+=(a,b)=>timer.Start();
@@ -28,12 +28,12 @@ partial class Game:Form {
  bool SaveNow(){try{Storage.Write(s);auto=0;return true;}catch(Exception ex){Say("Ошибка сохранения • "+ex.Message);return false;}}
  void Say(string msg){note=msg;ttl=3.2;}
  void CancelRoute(){path.Clear();target=-1;}
- new void Menu(string p){page=p;timer.Interval=p==""?16:75;bind=-1;CancelRoute();down.Clear();moving=false;hover=-1;}
+ new void Menu(string p){placing=-1;page=p;buttons.Clear();if(page!="")ttl=0;timer.Interval=p==""?16:75;bind=-1;CancelRoute();down.Clear();moving=false;hover=-1;}
  void Dismiss(){if(page=="intro"){s.Intro=false;SaveNow();}Menu("");}
  bool Held(int i,Keys k){return down.Contains((Keys)s.Bind[i])||down.Contains(k);}
  void UpdateGame(double dt){
  t+=dt;ttl-=dt;water-=dt;
- if(page!="")return;
+ if(page!=""||placing>=0)return;
  auto+=dt;if(auto>25)SaveNow();
  Garden.Tick(s,dt);
  double dx=(Held(3,Keys.Right)?1:0)-(Held(1,Keys.Left)?1:0),dy=(Held(2,Keys.Down)?1:0)-(Held(0,Keys.Up)?1:0);
@@ -55,6 +55,8 @@ partial class Game:Form {
  }
  void Act(int i){
  if(i<0||Island.Dist(s.X,s.Y,Island.Spots[i])>116){Say("Подойди ближе или щёлкни по объекту");return;}
+ if(s.Forest){ForestAct(i);return;}
+ if(i>=13){int plan=Array.IndexOf(s.Sites,i-13);if(plan>=0)Menu(plan==1?"mix":"build");return;}
  int before=s.Stage;
  if(i<8){
  bool pour=s.Slot==0&&s.Beds[i].Kind>=0&&!s.Beds[i].Water;
@@ -63,11 +65,12 @@ partial class Game:Form {
  else if(i==9)Menu("shop");
  else if(i==10){
  if(s.Stage==5){s.Stage=6;s.LightShow=6;s.Bag.Gold+=35;Menu("win");}
- else Say(s.Stage==6?"За аркой пока слышен только ветер":"Арка спит. "+Book.Hints[s.Stage]);}
+ else if(s.Stage==6)Travel(true);
+ else Say("Арка спит. "+Book.Hints[s.Stage]);}
  else Say(Garden.Feed(s,i-11));
  Garden.Story(s);if(s.Stage!=before)SaveNow();
  }
- int PickWorld(int x,int y){
+ int PickWorld(int x,int y){if(s.Forest)return Island.Pick(x,y);
  for(int i=0;i<2;i++){var pet=s.Pets[i];if(pet.Home&&Math.Abs(pet.X-x)<27&&Math.Abs(pet.Y-y-32)<30&&Island.Pick(x,y)<0)return 11+i;}
  return Island.Pick(x,y);
  }
@@ -82,17 +85,19 @@ partial class Game:Form {
  Cursor=hover>=0||buttons.Any(b=>b.Key.Contains(p))?Cursors.Hand:Cursors.Default;
  }
  protected override void OnMouseDown(MouseEventArgs e){
- if(e.Button==MouseButtons.Right){if(page!="")Dismiss();else CancelRoute();return;}
- Point p=MouseWorld(e);foreach(var b in buttons.AsEnumerable().Reverse())if(b.Key.Contains(p)){b.Value();return;}
+ if(e.Button==MouseButtons.Right){placing=-1;if(page!="")Dismiss();else CancelRoute();return;}
+ Point p=MouseWorld(e);if(placing>=0){PlaceAt(p);return;}foreach(var b in buttons.AsEnumerable().Reverse())if(b.Key.Contains(p)){b.Value();return;}
  if(page=="")Go(p.X,p.Y);
  }
  protected override bool IsInputKey(Keys k){return true;}
  protected override void OnKeyUp(KeyEventArgs e){down.Remove(e.KeyCode);}
  protected override void OnKeyDown(KeyEventArgs e){
  var k=e.KeyCode;if(!down.Add(k))return;
- if(bind>=0){if(k==Keys.Escape)bind=-1;else if(k>=Keys.A&&k<=Keys.Z&&!new[]{Keys.M,Keys.I,Keys.J,Keys.O}.Contains(k)&&!s.Bind.Contains((int)k)){s.Bind[bind]=(int)k;bind=-1;}return;}
+ if(bind>=0){if(k==Keys.Escape)bind=-1;else if(k>=Keys.A&&k<=Keys.Z&&!new[]{Keys.M,Keys.I,Keys.J,Keys.O,Keys.B,Keys.R}.Contains(k)&&!s.Bind.Contains((int)k)){s.Bind[bind]=(int)k;bind=-1;}return;}
+ if(placing>=0){if(k==Keys.Escape)placing=-1;return;}
  if(k==Keys.F11){s.Full=!s.Full;ApplySize();return;}
  if(k==Keys.Escape){if(page=="")Menu("pause");else Dismiss();return;}
+ if((k==Keys.B||k==Keys.R)&&page!="intro"){string dest=k==Keys.R?"rare":"build";if(k==Keys.B&&s.Forest){Say("Строить можно только на ферме");return;}Menu(page==dest?"":dest);return;}
  if(k==Keys.I||k==Keys.J||k==Keys.M||k==Keys.O){if(page=="intro")return;string p=k==Keys.I?"bag":k==Keys.J?"journal":k==Keys.M?"map":"pause";Menu(page==p?"":p);return;}
  if(page!=""){if(k==Keys.Enter||k==Keys.Space)Dismiss();return;}
  if(k>=Keys.D1&&k<=Keys.D8)SelectSlot(k-Keys.D1);
@@ -109,5 +114,3 @@ partial class Game:Form {
  }
  static bool unique;
 }
-
-

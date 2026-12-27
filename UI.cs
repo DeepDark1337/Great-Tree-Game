@@ -32,8 +32,11 @@ partial class Game {
  Panel(344,28,119,46,21);Oval(0xefad4e,369,51,26,26);Oval(0xffdb79,369,51,18,18);Label(s.Bag.Gold.ToString(),392,35,68,19);
  Button("Карта  M",1009,25,120,()=>Menu("map"));Button("Журнал  J",1138,25,139,()=>Menu("journal"));Button("Меню",1286,25,124,()=>Menu("pause"));
  Panel(1075,82,335,109,17,0xffe6ba,0x8b624e,241);
- Label("✦   "+Book.Titles[s.Stage],1092,91,310,20,0x683843);Label(Book.Hints[s.Stage],1093,122,298,16,Ink,false,59);
+ Label("✦   "+Expansion.Title(s),1092,91,310,20,0x683843);Label(Expansion.Goal(s),1093,122,298,16,Ink,false,59);
  Hit(1075,82,335,109,()=>Menu("journal"));
+ if(!s.Forest)Button("Стройка   B",25,733,165,()=>Menu("build"));
+ Button("Редкие   R",1238,733,171,()=>Menu("rare"),s.Slot==8);
+ if(s.Slot==8)Sprite(CropIcon(s.Special),1190,779,63);
  Panel(383,705,674,92,31);
  for(int i=0;i<8;i++){
  int k=i,x=433+i*82;bool active=s.Slot==i;
@@ -49,7 +52,9 @@ partial class Game {
  string msg="";
  if(ttl>0)msg=note;
  else if(id>=0){
- if(id>=8){msg=Island.Names[id-8];if(id>=11)msg+=s.Pets[id-11].Gifts>0?"  ·  забрать шерсть":"  ·  угостить плодом";}
+ if(s.Forest)msg=Island.ForestLabels[id];
+ else if(id>=13)msg=Expansion.Plans[Array.IndexOf(s.Sites,id-13)];
+ else if(id>=8){msg=Island.Names[id-8];if(id>=11)msg+=s.Pets[id-11].Gifts>0?"  ·  забрать шерсть":"  ·  угостить плодом";}
  else{var b=s.Beds[id];msg=b.Kind<0?"Свободная грядка  ·  семена [2–6]":Book.Plants[b.Kind].Name+"  ·  "+(b.Ripe?"собрать":!b.Water?"нужна лейка [1]":(int)(100*b.Age/Book.Plants[b.Kind].Time)+" %");}
  msg=(hover>=0?"ЛКМ":"["+((Keys)s.Bind[4])+"]")+"   "+msg;}
  else msg="ЛКМ   Идти к цели      •      Пробел   Действие";
@@ -57,6 +62,7 @@ partial class Game {
  }
  void Overlay(){
  using(var b=new SolidBrush(RGB(0x141126,135)))g.FillRectangle(b,0,0,1440,810);
+ if(ExpansionMenu())return;
  bool small=page=="intro"||page=="home"||page=="win";
  int y=small?370:96;
  Panel(297,y,846,small?343:625,32,Ink,Trim,249);
@@ -64,11 +70,11 @@ partial class Game {
  string title=page=="intro"?"Осколки Великого Древа":page=="home"?"У камина":"Первый осколок   •   Созвучие";
  Sprite(page=="home"?0:17,407,548,140);
  Label(title,505,409,600,30,Gold);
- Label(page=="intro"?"Я Лиор, хранитель острова. Тебе достался сад у старой арки. Когда Древо раскололось, его корни уснули. Давай разбудим их! Выбери семена внизу и щёлкни по грядке.":page=="home"?"Поспать до семи утра? Силы восстановятся, а политые растения продолжат расти.":"Слышишь, как гудят корни? Два разных растения вернули саду голос. Арка зажглась, на склоне распустились цветы. Остальные четыре осколка ещё ждут нас.",505,464,582,19,White,false,128);
+ Label(page=="intro"?"Я Лиор, хранитель острова. Тебе достался сад у старой арки. Когда Древо раскололось, его корни уснули. Давай разбудим их! Выбери семена внизу и щёлкни по грядке.":page=="home"?"Поспать до семи утра? Силы восстановятся, а политые растения продолжат расти.":"Слышишь, как гудят корни? Два разных растения вернули саду голос. Арка зажглась, на склоне распустились цветы. Коснись арки ещё раз, чтобы войти в Грибной лес.",505,464,582,19,White,false,128);
  Label(page=="intro"?"Ходьба — WASD или стрелки. Щелчок — подойти и действовать.":page=="home"?"Esc   Вернуться в сад":"Награда   +35 монет   •   1 из 5",339,593,762,16,Mint,true);
- Button(page=="intro"?"Войти в сад":page=="home"?"Спать до утра":"К арке",568,642,304,()=>{if(page=="home"){Garden.Rest(s);SaveNow();}Dismiss();},true);return;
+ Button(page=="intro"?"Войти в сад":page=="home"?"Спать до утра":"В сад",568,642,304,()=>{if(page=="home"){Garden.Rest(s);SaveNow();}Dismiss();},true);return;
  }
- Label(page=="bag"?"Рюкзак":page=="shop"?"Лавка Миры":page=="map"?"Ласточкина высота":page=="journal"?"Дневник хранителя":"Игра на паузе",344,123,634,31,Gold);
+ Label(page=="bag"?"Рюкзак":page=="shop"?"Лавка Миры":page=="map"?(s.Forest?"Грибной лес":"Ласточкина высота"):page=="journal"?"Дневник хранителя":"Игра на паузе",344,123,634,31,Gold);
  Button("Esc   Закрыть",935,129,166,Dismiss);
  if(page=="shop"||page=="bag"){
  bool buy=page=="shop";
@@ -80,18 +86,20 @@ partial class Game {
  Button("Плод   +"+p.Price,884,yy,208,()=>{if(!s.Bag.Trade(k,true))Say("В рюкзаке нет плода");},true);
  }else Label(p.Note,708,yy-7,388,16,White,false,58);
  }
- if(buy){Button("Продать шерсть  +18",346,602,243,()=>{if(s.Bag.Wool>0){s.Bag.Wool--;s.Bag.Gold+=18;}else Say("Сначала забери шерсть у Зефира");});
- Button("Семена в подарок",608,602,253,()=>{if(s.Bag.Seeds.Sum()==0){s.Bag.Seeds[1]+=2;Say("Мира подарила две морковки");}else Say("Мира поможет, когда семена закончатся");});}
- else for(int i=0;i<2;i++)Label(Book.Pets[i]+"   "+(s.Pets[i].Home?"Сытость "+(int)s.Pets[i].Joy+" %":"Ждёт угощения")+"   ·   "+Book.Habits[i],346,588+i*34,752,17,Mint);
+ if(buy){Button("Мира",878,602,180,()=>Menu("mira"),true);Button("Продать шерсть  +18",346,602,243,()=>{if(s.Bag.Wool>0){s.Bag.Wool--;s.Bag.Gold+=18;}else Say("Сначала забери шерсть у Зефира");});
+ Button("Семена в подарок",608,602,253,()=>{if(s.Bag.Seeds.Take(5).Sum()==0){s.Bag.Seeds[1]+=2;Say("Мира подарила две морковки");}else Say("Мира поможет, когда семена закончатся");});}
+ else {Button("Редкие   R",921,585,161,()=>Menu("rare"));} if(!buy)for(int i=0;i<2;i++)Label(Book.Pets[i]+"   "+(s.Pets[i].Home?"Сытость "+(int)s.Pets[i].Joy+" %":"Ждёт угощения")+"   ·   "+Book.Habits[i],346,588+i*34,752,17,Mint);
  Label(ttl>0?note:buy?"Мира   •   «Подсолнечник поёт, когда рядом другие культуры»":"Лейка наполняется сама. Вода не закончится.",347,659,746,16,Gold);
  }else if(page=="journal"){
- Label("Осколки   "+(s.Stage==6?1:0)+" / 5     •     "+Book.Titles[s.Stage],345,189,748,23,Mint);
- Label(Book.Hints[s.Stage],345,227,755,18);
+ Label("Осколки   "+(s.Stage==6?1:0)+" / 5     •     "+Expansion.Title(s),345,189,748,23,Mint);
+ Label(Expansion.Goal(s),345,227,755,18);
  for(int i=0;i<6;i++){int row=293+i*45;Label(Book.Axes[i],345,row,198,17);
  for(int j=0;j<2;j++){int x=547+j*277;var v=(j==0?s.West:s.East)[i];Line(0x584357,x,row+14,x+191,row+14,12);Line(j==0?0x91d8bf:0xc6acfd,x,row+14,x+v*1.91,row+14,10);Label(((int)v).ToString(),x+207,row,45,16);}}
  Label("Западные грядки",543,262,230,15,Mint);Label("Восточные грядки",819,262,240,15,Gold);
- Label("Луна выше 35 зовёт светлячков и даёт +2 монеты за сбор ночью. Тепло выше 44 привлекает бабочек. Облака выше 26 поднимают островки и ускоряют добычу шерсти. Свойства культур — в рюкзаке [I].",345,565,747,17,White,false,110);
+ Label("Нева   "+s.Fern+" / 3      •      Мира   "+s.Mira+" / 3      •      Знакомство с Мирой — в лавке",348,661,756,16,Gold);
+ Label("Луна выше 35 зовёт светлячков и даёт +2 монеты за сбор ночью. Тепло выше 44 привлекает бабочек. Облака выше 26 поднимают островки и ускоряют добычу шерсти. Свойства культур — в рюкзаке [I].",345,557,747,17,White,false,100);
  }else if(page=="map"){
+ if(s.Forest){ForestMap();return;}
  g.DrawImage(land,345,198,750,422);
  for(int i=8;i<13;i++){var p=Island.Spots[i];int x=345+(int)(p.X*.52),v=198+(int)(p.Y*.52);
  Sprite(new[]{0,1,2,6,7}[i-8],x,v,i<11?90:50);Label(Island.Names[i-8].Split(' ')[0],x-62,v,124,17,Ink,true);}
@@ -113,7 +121,6 @@ partial class Game {
  protected override void OnPaint(PaintEventArgs e){
  g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
  float f=ScaleGame;g.TranslateTransform(ClientSize.Width/2f-720*f,ClientSize.Height/2f-405*f);g.ScaleTransform(f,f);g.SetClip(new Rectangle(0,0,1440,810));
- buttons.Clear();Scene();Hud();if(page!=""){buttons.Clear();Overlay();}
+ buttons.Clear();Scene();if(placing>=0){Placement();return;}Hud();if(page!=""){buttons.Clear();Overlay();}
  }
 }
-

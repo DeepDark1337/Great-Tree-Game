@@ -2,14 +2,24 @@ using System;
 using System.Drawing;
 using System.Linq;
 static partial class Island {
- public static Point[] Spots={
+ public static Save World;
+ public static Point[] Spots { get{return World.Forest?Woods:Farm;} }
+ public static Point[] Woods={new Point(252,459),new Point(720,318),new Point(482,446),new Point(736,553),new Point(989,423),new Point(1104,510),new Point(540,315),new Point(861,344)};
+ public static string[] ForestLabels={"К арке фермы","Нева • травница","Огонь","Луна","Солнце","Собрать споры","Искра • дракон","Охра • лиса"};
+ public static Point[] Farm=new Point[]{
  new Point(730,478),new Point(850,478),new Point(675,567),new Point(795,567),
  new Point(970,478),new Point(1090,478),new Point(915,567),new Point(1035,567),
  new Point(550,345),new Point(266,350),new Point(1150,356),
- new Point(345,511),new Point(487,511)};
+ new Point(345,511),new Point(487,511)}.Concat(Expansion.Lots).ToArray();
  public static string[] Names={"Дом  ·  Спать до утра","Лавка Миры","Арка Древа","Плюша","Зефир"};
  static Point[] shore={new Point(130,315),new Point(420,265),new Point(1120,257),new Point(1320,308),new Point(1310,397),new Point(1210,475),new Point(1150,551),new Point(1030,620),new Point(828,673),new Point(630,666),new Point(483,619),new Point(330,586),new Point(160,543),new Point(120,438)};
  public static bool Free(double x,double y){
+ if(World.Forest){
+ if(Math.Pow((x-718)/577,2)+Math.Pow((y-439)/180,2)>1)return false;
+ for(int i=0;i<6;i++)if(Dist(x,y,Woods[i])<(i==0?69:43))return false;
+ return true;
+ }
+ for(int j=0;j<4;j++)if(World.Sites.Contains(j)&&Math.Abs(x-Expansion.Lots[j].X)<63&&Math.Abs(y-Expansion.Lots[j].Y+12)<35)return false;
  if(x<120||x>1320||y<257||y>673)return false;
  bool inside=false;
  for(int i=0,j=shore.Length-1;i<shore.Length;j=i++){
@@ -24,10 +34,14 @@ static partial class Island {
  }
  public static int Nearest(double x,double y){
  int hit=-1;double d=114;
- for(int i=0;i<Spots.Length;i++){double n=Dist(x,y,Spots[i]);if(n<d){hit=i;d=n;}}
+ for(int i=0;i<Spots.Length;i++){if(i>=13&&!World.Sites.Contains(i-13))continue;double n=Dist(x,y,Spots[i]);if(n<d){hit=i;d=n;}}
  return hit;
  }
  public static int Pick(int x,int y){
+ if(World.Forest){
+ for(int i=0;i<Woods.Length;i++){var p=Woods[i];if(Math.Abs(x-p.X)<(i==0?89:54)&&y>p.Y-(i==0?170:i==1?127:88)&&y<p.Y+16)return i;}return -1;
+ }
+ for(int i=0;i<4;i++)if(World.Sites.Contains(i)&&Math.Abs(x-Expansion.Lots[i].X)<73&&y<=Expansion.Lots[i].Y+8&&y>=Expansion.Lots[i].Y-120)return 13+i;
  for(int i=7;i>=0;i--){var a=Spots[i];if(Math.Abs(x-a.X)<57&&y>a.Y-58&&y<a.Y+28)return i;}
  if(y>=410&&y<=529&&x>=258&&x<=555)return x<417?11:12;
  for(int i=8;i<11;i++){var a=Spots[i];if(Math.Abs(x-a.X)<(i==8?146:108)&&y<=a.Y+12&&y>a.Y-(i==8?260:182))return i;}

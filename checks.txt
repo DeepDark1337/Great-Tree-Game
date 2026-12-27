@@ -62,4 +62,71 @@ journal click 960 True
 journal click 1600 True
 journal click 1920 True
 fullscreen True
+route 10 True
+portal enter True
+route 1 True
+meet herbalist True
+route 2 True
+wrong note resets True
+route 3 True
+route 4 True
+route 2 True
+melody True
+route 5 True
+route 6 True
+route 7 True
+dragon fox True
+forest reload True
+route 0 True
+portal return True
+workshop placement True
+greenhouse True
+move free True
+route 13 True
+walk workshop True
+missing fruit True
+route 0 True
+route 2 True
+route 13 True
+cross True
+select hybrid True
+route 0 True
+route 0 True
+route 0 True
+hybrid harvest True
+route 10 True
+route 1 True
+quest reward True
+route 0 True
+route 9 True
+Mira story True
+route 7 True
+route 9 True
+Mira sunflower True
+all structures True
+route 4 True
+route 3 True
+route 3 True
+route 3 True
+route 13 True
+solar hybrid True
+route 12 True
+route 13 True
+watering upgrade True
+route 1 True
+route 0 True
+route 1 True
+group irrigation True
+route 1 True
+solar harvest True
+route 9 True
+Mira finale True
+route 10 True
+route 0 True
+dormant day True
+greenhouse mushroom True
+night mushroom True
+v2 save True
+v2 restore True
+v1 migration True
 PASS

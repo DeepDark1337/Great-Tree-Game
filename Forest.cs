@@ -23,7 +23,7 @@ partial class Game {
  }
  }}
  void Travel(bool enter){
- Menu("");s.Forest=enter;s.Realm=enter?1:0;s.X=enter?391:1010;s.Y=enter?371:401;
+ hero.Stop();Menu("");s.Forest=enter;s.Realm=enter?1:0;s.X=enter?391:1010;s.Y=enter?371:401;
  Say(enter?"Грибной лес    •    Западная арка ведёт домой":"Ласточкина высота");SaveNow();
  }
  void ForestAct(int i){
@@ -33,12 +33,12 @@ partial class Game {
  else if(i<5)Say(Expansion.Ring(s,i-2));
  else if(i==5){
  if(s.Clock<s.NextSpores&&s.Spore>0)Say("Споры ещё созревают. Загляни через час");
- else{s.NextSpores=s.Clock+1;s.Spore+=3;s.Bag.Seeds[5]++;Say("Лесные споры +3   •   Сонный гриб +1");}
+ else{hero.Start(Gesture.Reach,Island.Woods[i],s.X);s.NextSpores=s.Clock+1;s.Spore+=3;s.Bag.Seeds[5]++;Say("Лесные споры +3   •   Сонный гриб +1");}
  }else{
  int k=i-4;var p=s.Pets[k];
  if(p.Home&&p.Joy>85)Say(Book.Pets[k]+" уже сыт"+(k==3?"а":""));
  else if(s.Spore==0)Say("Собери споры на юго-востоке");
- else{s.Spore--;p.Joy=100;p.Home=true;Say(Book.Pets[k]+"   •   "+Book.Habits[k]);}
+ else{hero.Start(Gesture.Reach,Island.Woods[i],s.X,k);s.Spore--;p.Joy=100;p.Home=true;Say(Book.Pets[k]+"   •   "+Book.Habits[k]);}
  }
  SaveNow();
  }
@@ -72,7 +72,7 @@ partial class Game {
  bool drawn=false;
  foreach(int i in Enumerable.Range(0,8).OrderBy(k=>Island.Woods[k].Y)){
  var p=Island.Woods[i];int x=p.X,y=p.Y;
- if(!drawn&&s.Y<y){ForestPlayer();drawn=true;}
+ if(!drawn&&s.Y<y){DrawHero();drawn=true;}
  if(i>=6){ShowForestPet(i-4,x,y);}
  else Shadow(x,y,h[i]);if(i>=2&&i<=4){
  int c=new[]{0xff713d,0x69dbff,0xffda51}[i-2];bool lit=s.Song||(i==3&&s.Sequence>0)||(i==4&&s.Sequence>1);
@@ -85,9 +85,8 @@ partial class Game {
  if((hover==i&&i>=6)||i==1||i==5){string str=i==1?"Нева":i==5?"Споры":Book.Pets[i-4];
  Panel(x-48,y+3,96,27,12,Ink,Trim);Label(str,x-48,y+3,96,15,White,true,27);}
  }
- if(!drawn)ForestPlayer();
+ if(!drawn)DrawHero();
  ForestVisitors();
  if(path.Count>0){var p=path.Last();Oval(Gold,p.X,p.Y,22,11);}
  }
- void ForestPlayer(){Shadow(s.X,s.Y,70);Sprite(moving&&((int)(walk/19)%2==1)?((int)(walk/19)%4==1?4:5):3,s.X,s.Y,114+Math.Sin(t*3)*2,facing<0);}
 }

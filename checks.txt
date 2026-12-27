@@ -10,6 +10,15 @@ route and reversal 3 True
 fox strides and sniff True
 rest after landing 3 True
 rabbit stays in pen before taming True
+left stride True
+back stride True
+front stride True
+feet planted True
+face rabbit True
+move cancels gesture True
+basket raised True
+release basket True
+24 transparent hero frames loaded True
 x64 window True
 intro button True
 toolbar True
@@ -25,10 +34,15 @@ route 0 True
 plant True
 route 0 True
 water True
+quick tool change uses one seed True
+tilt can True
+pause pour True
+no gesture on wet bed True
 route 0 True
 harvest True
 route 11 True
 rabbit True
+single harvest and treat True
 route 0 True
 route 0 True
 water 0 True
@@ -253,4 +267,6 @@ v3 save True
 v3 restore True
 v1 migration True
 v2 migration priority True
+select roaming bunny True
+approach pet without fruit True
 PASS

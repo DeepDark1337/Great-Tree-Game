@@ -25,7 +25,7 @@ partial class Game {
  void EnterRealm(int id){
  if(id==1){Travel(true);return;}
  if(id>s.Shards||id==5&&!s.Keeper)return;
- Menu("");s.Forest=true;s.Realm=id;Point p=Atlas.Spawn[id];s.X=p.X;s.Y=p.Y;
+ hero.Stop();Menu("");s.Forest=true;s.Realm=id;Point p=Atlas.Spawn[id];s.X=p.X;s.Y=p.Y;
  Say(Atlas.Names[id]);SaveNow();
  }
  void GiveSeed(int kind){

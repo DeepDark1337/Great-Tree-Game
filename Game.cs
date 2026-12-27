@@ -7,8 +7,8 @@ using System.Collections.Generic;
 using System.IO;
 partial class Game:Form {
  Save s;Timer timer=new Timer();Stopwatch watch=Stopwatch.StartNew();
- double t,last,auto,ttl,walk,water;int facing=1,target=-1,hover=-1,wet,bind=-1;
- string page="",note="";bool moving;
+ double t,last,auto,ttl;int target=-1,hover=-1,bind=-1,approach=-1;
+ string page="",note="";
  HashSet<Keys> down=new HashSet<Keys>();Queue<Point> path=new Queue<Point>();
  static Size[] sizes={new Size(1280,720),new Size(960,540),new Size(1600,900),new Size(1920,1080)};
  float ScaleGame{get{return Math.Min(ClientSize.Width/1440f,ClientSize.Height/810f);}}
@@ -27,12 +27,12 @@ partial class Game:Form {
  }
  bool SaveNow(){try{Storage.Write(s);auto=0;return true;}catch(Exception ex){Say("Ошибка сохранения • "+ex.Message);return false;}}
  void Say(string msg){note=msg;ttl=3.2;}
- void CancelRoute(){path.Clear();target=-1;}
- new void Menu(string p){placing=-1;page=p;buttons.Clear();if(page!="")ttl=0;timer.Interval=p==""?16:75;bind=-1;CancelRoute();down.Clear();moving=false;hover=-1;}
+ void CancelRoute(){path.Clear();target=-1;approach=-1;}
+ new void Menu(string p){placing=-1;page=p;buttons.Clear();if(page!="")ttl=0;timer.Interval=p==""?16:75;bind=-1;CancelRoute();down.Clear();hover=-1;}
  void Dismiss(){if(page=="intro"){s.Intro=false;SaveNow();}Menu("");}
  bool Held(int i,Keys k){return down.Contains((Keys)s.Bind[i])||down.Contains(k);}
  void UpdateGame(double dt){
- t+=dt;ttl-=dt;water-=dt;
+ t+=dt;ttl-=dt;
  if(page!=""||placing>=0)return;
  auto+=dt;if(auto>25)SaveNow();
  Garden.Tick(s,dt);
@@ -40,47 +40,61 @@ partial class Game:Form {
  double dx=(Held(3,Keys.Right)?1:0)-(Held(1,Keys.Left)?1:0),dy=(Held(2,Keys.Down)?1:0)-(Held(0,Keys.Up)?1:0);
  if(dx!=0||dy!=0)CancelRoute();
  double speed=(s.Fast?370:252)*dt;
- moving=false;
+ double oldX=s.X,oldY=s.Y;
  if(path.Count>0){Point p=path.Peek();dx=p.X-s.X;dy=p.Y-s.Y;}
  if(s.Realm==3&&dx!=0&&((s.X>327&&s.X<521)||(s.X>900&&s.X<1100)))speed*=((dx>0)==(s.Wind==1))?1.35:.75;
  if(path.Count>0)speed=Math.Min(speed,Math.Sqrt(dx*dx+dy*dy));
  double len=Math.Sqrt(dx*dx+dy*dy);
  if(len>0){
- if(Math.Abs(dx)>.1)facing=dx>0?1:-1;
  dx*=speed/len;dy*=speed/len;
- if(Island.Free(s.X+dx,s.Y+dy)){s.X+=dx;s.Y+=dy;moving=true;}
+ if(Island.Free(s.X+dx,s.Y+dy)){s.X+=dx;s.Y+=dy;}
  else if(path.Count>0)CancelRoute();
- else{if(dx!=0&&Island.Free(s.X+dx,s.Y)){s.X+=dx;moving=true;}if(dy!=0&&Island.Free(s.X,s.Y+dy)){s.Y+=dy;moving=true;}}
- if(moving)walk+=speed;
+ else{if(dx!=0&&Island.Free(s.X+dx,s.Y)){s.X+=dx;}if(dy!=0&&Island.Free(s.X,s.Y+dy)){s.Y+=dy;}}
  }
+ hero.Tick(dt,s.X-oldX,s.Y-oldY);
  if(path.Count>0&&Island.Dist(s.X,s.Y,path.Peek())<.5)path.Dequeue();
- if(path.Count==0&&target>=0){int i=target;target=-1;Act(i);}
+ if(path.Count==0&&target>=0){int i=target;target=-1;Act(i);approach=-1;}
  }
  void Act(int i){
- if(i<0||Island.Dist(s.X,s.Y,Island.Spots[i])>116){Say("Подойди ближе или щёлкни по объекту");return;}
+ Point dest=approach>=0?approachSpot:i<0?Point.Empty:Island.Spots[i];
+ if(i<0||Island.Dist(s.X,s.Y,dest)>116){Say("Подойди ближе или щёлкни по объекту");return;}
  if(s.Realm>1){RealmAct(i);return;}
  if(s.Forest){ForestAct(i);return;}
  if(i>=13){int plan=Array.IndexOf(s.Sites,i-13);if(plan>=0)Menu(plan==1?"mix":"build");return;}
  int before=s.Stage;
  if(i<8){
- bool pour=s.Slot==0&&s.Beds[i].Kind>=0&&!s.Beds[i].Water;
- Say(Garden.Use(s,i));if(pour&&s.Beds[i].Water){water=.7;wet=i;}
+ var bed=s.Beds[i];int kind=bed.Kind;bool watered=bed.Water;
+ Say(Garden.Use(s,i));
+ if(bed!=s.Beds[i])hero.Start(Gesture.Gather,dest,s.X);
+ else if(kind<0&&bed.Kind>=0)hero.Start(Gesture.Plant,dest,s.X);
+ else if(!watered&&bed.Water)hero.Start(Gesture.Pour,dest,s.X);
  }else if(i==8)Menu("home");
  else if(i==9)Menu("shop");
  else if(i==10){
  if(s.Stage==5){s.Stage=6;s.LightShow=6;s.Bag.Gold+=35;Menu("win");}
  else if(s.Stage==6){if(s.Root)Menu("routes");else Travel(true);}
  else Say("Арка спит. "+Book.Hints[s.Stage]);}
- else Say(Garden.Feed(s,i-11));
+ else {
+ int id=i-11;int fruit=s.Bag.Fruit.Sum(),gifts=s.Pets[id].Gifts;
+ Say(Garden.Feed(s,id));
+ if(fruit>s.Bag.Fruit.Sum())hero.Start(Gesture.Offer,PetLocation(id),s.X,id);
+ else if(gifts>0)hero.Start(Gesture.Reach,dest,s.X,id);
+ }
  Garden.Story(s);if(s.Stage!=before)SaveNow();
  }
  int PickWorld(int x,int y){if(s.Forest)return Island.Pick(x,y);
  for(int i=0;i<2;i++){var pet=s.Pets[i];if(pet.Home&&Math.Abs(pet.X-x)<30&&Math.Abs(pet.Y-y-28)<31&&Island.Pick(x,y)<0)return 11+i;}
  return Island.Pick(x,y);
  }
+ Point approachSpot;
+ Point PetLocation(int id){return new Point((int)motion[id].X,(int)motion[id].Y);}
  void Go(int x,int y){
+ approach=-1;
  target=PickWorld(x,y);
  Point dest=target<0?new Point(x,y):Island.Spots[target];
+ if(!s.Forest&&target>=11&&target<=12&&Island.Pick(x,y)<0){
+  approach=target-11;dest=approachSpot=PetLocation(approach);
+ }
  path=Island.Route(s.X,s.Y,dest,target>=0);
  }
  Point MouseWorld(MouseEventArgs e){float f=ScaleGame;return new Point((int)((e.X-ClientSize.Width/2)/f+720),(int)((e.Y-ClientSize.Height/2)/f+405));}

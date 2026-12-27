@@ -9,7 +9,7 @@ partial class Game {
  Graphics g;Bitmap land;Bitmap[] a=new Bitmap[38];Bitmap portrait;
  Bitmap Read(string name){using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))using(var im=new Bitmap(stream))return new Bitmap(im);}
  void LoadArt(){
- LoadAnimalFrames();LoadWildlife();a[37]=Read("isle");
+ LoadHero();LoadAnimalFrames();LoadWildlife();a[37]=Read("isle");
  Disposed+=(sender,args)=>{foreach(var item in scaled.Values)item.Dispose();};
  LoadExpansion();using(var bg=Read("land"))land=new Bitmap(bg,1440,810);
  int[][] boxes={
@@ -71,6 +71,7 @@ partial class Game {
  }
  void Crop(int i){
  var p=Island.Spots[i];var b=s.Beds[i];if(b.Kind<0)return;
+ if(hero.Action==Gesture.Plant&&hero.Focus==p&&hero.Time<.51)return;
  double x=p.X,y=p.Y;double k=Math.Min(1,b.Age/Book.Plants[b.Kind].Time);
  for(int j=-1;j<=1;j++){
  double X=x+30*j+Math.Sin(t*2+i+j)*1.4,Y=y+10-j*6;
@@ -107,14 +108,14 @@ partial class Game {
  Action<double,Action> add=(y,f)=>order.Add(new KeyValuePair<double,Action>(y,f));
  for(int i=0;i<8;i++){int id=i;add(Island.Spots[i].Y+12,()=>Crop(id));}
  add(515,()=>{Fence(267,515,1);Fence(474,515,1);});QueueAnimals(add);
- add(s.Y,()=>{Shadow(s.X,s.Y,67);int step=(int)(walk/19)%4;if(s.Sun>=.95)Sprite(moving&&step%2==1?(step==1?4:5):3,s.X,s.Y-(moving?Math.Abs(Math.Sin(walk/12))*5:0),118+Math.Sin(t*3)*1.1,facing<0);});
+ add(s.Y,DrawHero);
  int[] lamps={190,557,1184};int[] ly={529,615,473};
  for(int j=0;j<3;j++){int k=j;add(ly[k],()=>{Shadow(lamps[k]-12,ly[k],50);Sprite(8,lamps[k],ly[k],104);});}
  Buildings(add);
  foreach(var item in order.OrderBy(p=>p.Key))item.Value();
  double night=1-s.Sun;
  using(var shade=new SolidBrush(RGB(0x111538,(int)(night*123))))g.FillRectangle(shade,0,0,1440,810);
- if(night>.05){Glow(s.X,s.Y-51,93,0xffcb91,(int)(night*79));Sprite(moving&&((int)(walk/19)%2==1)?((int)(walk/19)%4==1?4:5):3,s.X,s.Y-(moving?Math.Abs(Math.Sin(walk/12))*5:0),118+Math.Sin(t*3)*1.1,facing<0);}
+ if(night>.05)Glow(s.X,s.Y-51,93,0xffcb91,(int)(night*79));
  for(int j=0;j<3;j++){Glow(lamps[j]+18,ly[j]-45,104,0xffad43,(int)(76+night*110+Math.Sin(t*3+j)*8));Glow(lamps[j]+18,ly[j]-45,21,0xffe292,240);}
  foreach(var p in new[]{new Point(478,262),new Point(584,175),new Point(641,212),new Point(272,260),new Point(552,290)}){Glow(p.X,p.Y,67,0xff9c38,134);Glow(p.X,p.Y,23,0xffdb7a,190);}
  if(s.Stage<5){Oval(0x201831,1150,269,98,116,186);for(int j=0;j<12;j++){double x=1101+9*j,y=252+Math.Sin(j*Math.PI/11)*26;Oval(0x221b2f,x,y,14,10);Oval(0xc09872,x,y,11,7);Oval(0x402f3c,x,y,7,4);}
@@ -128,7 +129,6 @@ partial class Game {
  GardenVisitors();
  for(int i=0;i<8;i++)if(s.Beds[i].Kind==0&&s.Beds[i].Water)Glow(Island.Spots[i].X,Island.Spots[i].Y-21,76,0x6ecfff,(int)(night*106));
  if(s.Keeper)Decorate();
- if(water>0)for(int j=0;j<6;j++){double u=(j*.17+t*2)%1;Point p=Island.Spots[wet];Oval(0xa3edff,s.X+(p.X-s.X)*u+Math.Sin(j)*15,s.Y-44+(p.Y-s.Y+44)*u-65*Math.Sin(u*Math.PI),5,8);}
  if(path.Count>0){var p=path.Last();Oval(0xffeda3,p.X,p.Y,22,11,160);}
  }
 }

@@ -25,7 +25,7 @@ partial class Game{
  OnMouseDown(new MouseEventArgs(MouseButtons.Left,1,(int)(ClientSize.Width/2+(x-720)*ScaleGame),(int)(ClientSize.Height/2+(y-405)*ScaleGame),0));
  }
  void PlayTest(){
- timer.Stop();CheckMotion();if(Environment.GetCommandLineArgs().Contains("--pen")){PenFrames();return;}Check(Visible&&Environment.Is64BitProcess,"x64 window");Snap("intro");ClickAt(721,661);Check(!s.Intro&&page=="","intro button");Snap("start");
+ timer.Stop();CheckMotion();CheckHero();if(Environment.GetCommandLineArgs().Contains("--hero")){HeroFrames();return;}if(Environment.GetCommandLineArgs().Contains("--pen")){PenFrames();return;}Check(Visible&&Environment.Is64BitProcess,"x64 window");Snap("intro");ClickAt(721,661);Check(!s.Intro&&page=="","intro button");Snap("start");
  ClickAt(595,754);Check(s.Slot==2,"toolbar");
  ClickAt(1007,755);Check(page=="bag","bag");Dismiss();
  var demo=new Save();demo.Beds[0].Kind=0;demo.Beds[0].Water=true;demo.Clock=21;
@@ -35,9 +35,11 @@ partial class Game{
  Check(!demo.Bag.Trade(4,true),"no negative inventory");demo.Bag.Gold=0;Check(!demo.Bag.Trade(3,false),"no debt");
  Check(!Island.Free(300,460)&&!Island.Free(550,315)&&!Island.Free(1000,698)&&!Island.Free(850,478),"collisions");
  OnKeyDown(new KeyEventArgs(Keys.A));UpdateGame(.08);OnKeyUp(new KeyEventArgs(Keys.A));Check(s.X<704,"keyboard");
- SelectSlot(2);Visit(0);Check(s.Stage==1,"plant");SelectSlot(0);Visit(0);Check(s.Stage==2,"water");
+ int seeds=s.Bag.Seeds[1];SelectSlot(2);Visit(0);Check(s.Stage==1&&hero.Action==Gesture.Plant,"plant");SelectSlot(0);Visit(0);Check(s.Stage==2&&hero.Action==Gesture.Pour,"water");
+ Check(s.Bag.Seeds[1]==seeds-1,"quick tool change uses one seed");UpdateGame(.4);Check(hero.Pose==19,"tilt can");Menu("pause");UpdateGame(1);Check(hero.Pose==19,"pause pour");Dismiss();
+ UpdateGame(.7);Act(0);Check(hero.Action==Gesture.None,"no gesture on wet bed");
  for(int n=0;n<260;n++)UpdateGame(.1);
- Visit(0);Check(s.Stage==3,"harvest");Visit(11);Check(s.Stage==4,"rabbit");
+ Visit(0);Check(s.Stage==3&&hero.Action==Gesture.Gather,"harvest");Visit(11);Check(s.Stage==4&&hero.Action==Gesture.Offer,"rabbit");Check(s.Harvest==1&&s.Bag.Fruit.Sum()==0,"single harvest and treat");
  for(int i=0;i<8;i++){SelectSlot(1+i%5);Visit(i);SelectSlot(0);Visit(i);Check(s.Beds[i].Water,"water "+i);}
  Check(s.Stage==5,"harmony");for(int n=0;n<210;n++)UpdateGame(.1);ttl=0;Snap("garden");
  Visit(10);Check(s.Stage==6,"awaken");Snap("win");Dismiss();Visit(9);Check(page=="shop","shop");Snap("shop");Dismiss();
@@ -51,7 +53,7 @@ partial class Game{
  Dismiss();Visit(10);Check(s.Forest,"portal enter");ttl=0;Snap("forest");
  Visit(1);Check(s.Met&&page=="fern","meet herbalist");Snap("fern");Dismiss();
  Visit(2);Check(s.Sequence==0,"wrong note resets");Visit(3);Visit(4);Visit(2);Check(s.Song,"melody");
- Visit(5);Visit(6);Visit(7);Check(s.Pets[2].Home&&s.Pets[3].Home,"dragon fox");
+ Visit(5);Visit(6);Visit(7);Check(s.Pets[2].Home&&s.Pets[3].Home&&hero.Action==Gesture.Reach,"dragon fox");
  SaveNow();var loaded=Storage.Read();Check(loaded.Forest&&loaded.Song&&loaded.Pets[3].Home,"forest reload");
  Visit(0);Check(!s.Forest,"portal return");
  Menu("build");Snap("build");ClickAt(960,380);ClickAt(764,300);Check(s.Sites[1]==0,"workshop placement");
@@ -88,6 +90,7 @@ partial class Game{
  Storage.FileName=Path.GetFullPath("island-v3.xml");
  var upgraded=Storage.Read();Check(upgraded.Version==3&&upgraded.Realm==1&&upgraded.Reward&&upgraded.Bag.Seeds[7]==4&&upgraded.Bag.Gold==177,"v2 migration priority");
  Storage.FileName=Path.GetFullPath("test.xml");
+ s=new Save{Intro=false};Island.World=s;Menu("");CheckPetRoute();
  File.AppendAllText("checks.txt","PASS");
  }
 }

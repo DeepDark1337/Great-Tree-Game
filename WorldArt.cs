@@ -73,7 +73,7 @@ partial class Game{
  bool hero=false;
  foreach(int i in Enumerable.Range(0,5).OrderBy(i=>Island.Spots[i].Y)){
  var p=Island.Spots[i];int x=p.X,y=p.Y;
- if(!hero&&s.Y<y){ForestPlayer();hero=true;}
+ if(!hero&&s.Y<y){DrawHero();hero=true;}
  Shadow(x,y,76);
  if(i==0){Sprite(2,x,y,r==3?109:143);Glow(x,y-54,66,0xb393ff,178);}
  else if(r==2){
@@ -95,7 +95,7 @@ partial class Game{
  }
  if(i==0||hover==i||r==3&&i==1||r==5&&i==2||i==4&&r!=5)NamePlate(i==0?"Домой":Atlas.Labels[r][i],x,y+9);
  }
- if(!hero)ForestPlayer();
+ if(!hero)DrawHero();
  if(r==3&&s.Air)Fly(0,420,244,145,30,58,1.2);
  if(path.Count>0){var p=path.Last();Oval(Gold,p.X,p.Y,22,11);}
  }

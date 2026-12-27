@@ -45,7 +45,10 @@ partial class Game {
   for(int id=0;id<4;id++){
    var pet=s.Pets[id];
    if(id>=2&&!pet.Home)continue;
-   var m=motion[id];m.Tick(dt,pet.Home,night);
+   var m=motion[id];
+   if(approach!=id&&hero.Pet!=id||id==0&&m.Lift>0)m.Tick(dt,pet.Home,night);
+   else if(id==0)m.Frame=0;
+   else if(m.Lift>0)m.Frame=AnimalMotion.Beat(id,animalClock);
    pet.X=m.X;pet.Y=m.Y-m.Lift;
   }
  }

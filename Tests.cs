@@ -66,6 +66,12 @@ partial class Game{
  Visit(7);Visit(9);ClickAt(929,621);ClickAt(755,564);Check(s.Mira==2,"Mira sunflower");Dismiss();
  Expansion.Place(s,2,2);Expansion.Place(s,3,3);Check(s.Sites.All(z=>z>=0),"all structures");
  s.Clock=24*Math.Floor(s.Clock/24)+17;ttl=0;Snap("estate");
+ var savedHour=s.Clock;
+ s.Clock=12;Snap("dayGarden");
+ s.Clock=22;Snap("nightGarden");s.Clock=savedHour;
+ for(int species=0;species<4;species++){
+  for(int pose=0;pose<4;pose++)Check(visitors[species,pose].GetPixel(96,112).A>100,"body anchor "+species+" "+pose);
+ }
  Visit(4);SelectSlot(4);Visit(3);SelectSlot(0);Visit(3);Garden.Rest(s);Visit(3);Visit(13);ClickAt(926,404);Check(s.Bag.Seeds[7]==4,"solar hybrid");if(s.Bag.Wool<1){Dismiss();Visit(12);Visit(13);}ClickAt(970,551);Check(s.Can,"watering upgrade");Dismiss();
  Menu("rare");ClickAt(911,466);Visit(1);SelectSlot(2);Visit(0);SelectSlot(0);Visit(1);Check(s.Beds[0].Water&&s.Beds[1].Water,"group irrigation");Garden.Rest(s);Visit(1);Check(s.Bag.Fruit[7]>0,"solar harvest");
  Visit(9);ClickAt(970,618);ClickAt(765,566);Check(s.Mira==3,"Mira finale");Dismiss();

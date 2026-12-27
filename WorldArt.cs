@@ -17,13 +17,10 @@ partial class Game{
  int w=Math.Max(78,name.Length*9+19);Panel(x-w/2,y,w,28,13,Ink,color,221);Label(name,x-w/2,y,w,15,color,true,28);
  }
  void ForestGarden(){
- for(int i=0;i<14;i++){
+ for(int i=0;i<5;i++){
  double x=1057+Math.Cos(i*62+t)*77,y=557+Math.Sin(i*17+t)*24;
  Oval(0xb3f8ff,x,y,23,3,135);}
- for(int i=0;i<14;i++){
- double x=1204+Math.Cos(i*28+t*1.4)*79,y=224+Math.Sin(i*9+t*2)*35;
- Oval(0x5d361e,x,y,8,6);Oval(Gold,x+1,y,4,5);Oval(White,x,y-4,6,4,173);}
- if(s.Root)for(int k=0;k<22;k++)Sprite(k%3==0?25:24,339+k*9,524+Math.Sin(k*2)*23+k*4,33+k%9);
+ if(s.Root)for(int k=0;k<6;k++)Sprite(k%3==0?25:24,337+k*36,520+Math.Sin(k*2)*16+k*16,40+k%9);
  for(int i=8;i<=10;i++){var p=Island.Spots[i];if(s.Reward||hover==i){
  Glow(p.X,p.Y-13,42,Mint,95);
  NamePlate(i==8?"Родник":i==9?"Питомник":"Пасека",p.X,p.Y+1,Mint);}}
@@ -50,26 +47,26 @@ partial class Game{
  Line(m%2==0?0x9d6045:0xb77e58,px-len,py+6*m-1,px+len,py+6*m-1,5);}
  for(int side=-1;side<=1;side+=2){Line(0x4d3538,px+side*53,py+13,px+side*53,py-8,12);Oval(White,px+side*53,py-9,17,8);}
  }
- for(int k=0;k<90;k++)Oval(White,(k*79+Math.Sin(t+k)*27)%1440,(k*37+t*(19+k%24))%690,3+k%4,3+k%4,189);
- if(s.Thaw)for(int j=0;j<28;j++){double v=(j*.173+t*.29)%1;Glow(468+j*23+Math.Sin(t+j)*38,511-212*v,44,0xdaf9ff,(int)(103*(1-v)));Sprite(33,387+j*26,558+Math.Cos(j*16)*21,22+j%31);}
+ for(int k=0;k<20;k++)Oval(White,(k*79+Math.Sin(t+k)*27)%1440,(k*37+t*(19+k%24))%690,2+k%3,2+k%3,118);
+ if(s.Thaw)for(int j=0;j<7;j++){double v=(j*.173+t*.29)%1;Glow(468+j*83+Math.Sin(t+j)*38,511-212*v,44,0xdaf9ff,(int)(103*(1-v)));Sprite(33,387+j*105,558+Math.Cos(j*16)*21,22+j%31);}
  }
  if(r==3){
- for(int j=0;j<27;j++){double x=(1720+j*77+((s.Wind==0?-1:1)*t*66)%1650)%1650-144,y=188+(j*73)%429;
+ for(int j=0;j<6;j++){double x=(1720+j*289+((s.Wind==0?-1:1)*t*66)%1650)%1650-144,y=188+(j*73)%429;
  Line(White,x,y,x+45,y-4,3,105);}
  for(int i=0;i<2;i++){int x=i==0?412:991;
  Label(s.Wind==1?"→  →":"←  ←",x-75,315,150,36,White,true);}
- if(s.Air)for(int j=0;j<24;j++)Sprite(34,562+j*12,472+Math.Sin(j*21)*16,21+j%21);
+ if(s.Air)for(int j=0;j<6;j++)Sprite(34,562+j*52,472+Math.Sin(j*21)*16,21+j%21);
  }
  if(r==4){
  for(int j=0;j<3;j++)if((s.Lights&(1<<j))!=0){
  int x=new[]{160,735,1283}[j];Glow(x,295,153,0xffac45,156);Glow(x,295,38,Gold,216);}
- if(s.Glow)for(int j=0;j<45;j++)Sprite(35,370+j*16,537+Math.Sin(j*.16)*58+Math.Sin(j*13)*15,27+j%21);
+ if(s.Glow)for(int j=0;j<12;j++)Sprite(35,346+(j/3)*221+(j%3)*29,538+Math.Sin(j*1.72)*19,39+j%14);
  if(s.Keeper){Glow(720,232,237,Mint,128);Sprite(36,720,372,512);
- for(int j=0;j<55;j++)Oval(Gold,718+Math.Sin(j*7.2+t*.3)*318,103+(j*39+t*32)%414,5,6,194);}
+ Fly(2,740,240,150,38,33,1.3);}
  }
  if(r==5){Decorate();
  if(s.Festival==(int)(s.Clock/24)){
- for(int i=0;i<84;i++){double x=(i*83+Math.Sin(i+t)*29)%1440,y=(i*71+t*82)%623;Oval(i%2==0?Gold:Mint,x,y,5,11,213);}
+ Fly(1,582,201,81,31,34,2.4);
  for(int j=0;j<7;j++)Sprite(new[]{6,7,21,22,30,31,32}[j],475+82*j,453+Math.Sin(t*3+j)*14,69);}
  }
  bool hero=false;
@@ -98,6 +95,7 @@ partial class Game{
  if(i==0||hover==i||r==3&&i==1||r==5&&i==2||i==4&&r!=5)NamePlate(i==0?"Домой":Atlas.Labels[r][i],x,y+9);
  }
  if(!hero)ForestPlayer();
+ if(r==3&&s.Air)Fly(0,420,244,145,30,58,1.2);
  if(path.Count>0){var p=path.Last();Oval(Gold,p.X,p.Y,22,11);}
  }
 }

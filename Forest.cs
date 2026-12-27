@@ -52,8 +52,8 @@ partial class Game {
  void Buildings(Action<double,Action> add){
  for(int j=0;j<4;j++){int id=j;if(s.Sites[j]<0)continue;var p=Expansion.Lots[s.Sites[j]];
  add(p.Y,()=>{Shadow(p.X,p.Y,164);Sprite(Expansion.Icons[id],p.X,p.Y,id==0?152:id==1?131:id==2?109:75);
- if(id==2){for(int k=0;k<12;k++)Oval(0xa5ffff,p.X+Math.Sin(t*2+k)*25,p.Y-37-((t+k*.1)%1)*45,3,5);}
- if(id==3)for(int k=0;k<8;k++)Glow(p.X+Math.Cos(t+k)*65,p.Y-69+Math.Sin(t*2+k)*25,10,Gold,221);
+ if(id==2){for(int k=0;k<4;k++)Oval(0xa5ffff,p.X+Math.Sin(t*2+k)*25,p.Y-37-((t+k*.25)%1)*45,3,5);}
+
  });}
  for(int i=2;i<4;i++){int k=i;if(!s.Pets[k].Home)continue;
  add(k==2?365:570,()=>{double x=(k==2?870:420)+75*Math.Sin(t*.6+k),y=(k==2?366:568)+6*Math.Sin(t*3);
@@ -70,15 +70,7 @@ partial class Game {
  g.DrawImage(forest,0,0,1440,810);
  using(var shade=new SolidBrush(RGB(0x161537,s.Song?24:80)))g.FillRectangle(shade,0,0,1440,810);
  ForestGarden();
- if(s.Reward){
- for(int j=0;j<18;j++){double x=689+Math.Sin(j*8.2+t*.34)*370,y=373+Math.Cos(j*21+t*.51)*135;
- double wing=3+Math.Abs(Math.Sin(t*7+j))*5;Glow(x,y,24,Gold,180);
- Oval(Gold,x-wing,y,wing*2,11);Oval(White,x+wing,y,wing*2,11);}
- }
- for(int j=0;j<34;j++){double x=1242+Math.Sin(j*17)*17,y=409+(j*43+t*140)%106;Line(0xa9e4ff,x,y,x-4,y+14,2,90);}
- for(int j=0;j<72;j++){
- double x=151+(j*71)%1140+Math.Sin(t+j)*37,y=534-(j*49+t*19)%382;
- Glow(x,y,13,s.Song?Gold:0x84ffe6,153);Oval(White,x,y,3,3);}
+ for(int j=0;j<12;j++){double x=1242+Math.Sin(j*17)*17,y=409+(j*43+t*140)%106;Line(0xa9e4ff,x,y,x-4,y+14,2,68);}
  int[] icons={2,23,24,24,24,24,21,22};int[] h={186,132,73,77,74,53,70,70};
  bool drawn=false;
  foreach(int i in Enumerable.Range(0,8).OrderBy(k=>Island.Woods[k].Y)){
@@ -96,6 +88,7 @@ partial class Game {
  Panel(x-48,y+3,96,27,12,Ink,Trim);Label(str,x-48,y+3,96,15,White,true,27);}
  }
  if(!drawn)ForestPlayer();
+ ForestVisitors();
  if(path.Count>0){var p=path.Last();Oval(Gold,p.X,p.Y,22,11);}
  }
  void ForestPlayer(){Shadow(s.X,s.Y,70);Sprite(moving&&((int)(walk/19)%2==1)?((int)(walk/19)%4==1?4:5):3,s.X,s.Y,114+Math.Sin(t*3)*2,facing<0);}

@@ -9,7 +9,7 @@ partial class Game{
  using(var b=new Bitmap(ClientSize.Width,ClientSize.Height)){using(var gr=Graphics.FromImage(b))OnPaint(new PaintEventArgs(gr,ClientRectangle));b.Save(name+".png");}
  }
  void Visit(int i){
- bool previous=s.Forest;var p=Island.Spots[i];Go(p.X,p.Y);for(int n=0;n<500&&target>=0;n++){UpdateGame(.03);if(!Island.Free(s.X,s.Y))throw new Exception("collision");}
+ bool previous=s.Forest;var p=Island.Spots[i];Go(p.X,p.Y);for(int n=0;n<500&&target>=0;n++){UpdateGame(.03);if(!Island.Free(s.X,s.Y))throw new Exception("collision "+s.Realm+" x "+s.X+" y "+s.Y);}
  Check(previous!=s.Forest||Island.Dist(s.X,s.Y,p)<=116,"route "+i);
  }
  static void RunTests(){
@@ -44,7 +44,7 @@ partial class Game{
  Visit(8);Check(page=="home","home");Garden.Rest(s);Dismiss();Check(s.Beds.All(b=>b.Ripe),"sleep");
  Visit(1);Visit(12);Check(s.Pets[1].Home,"sheep");Visit(3);Check(s.Bag.Trade(3,true)&&s.Bag.Trade(3,false),"trade");
  Check(SaveNow(),"save");SaveNow();var back=Storage.Read();Check(back.Stage==6&&back.X==s.X&&back.Pets[1].Home&&back.Beds[4].Ripe,"reload");
- File.WriteAllText(Storage.FileName,"bad xml");Check(Storage.Read().Version==2,"backup");SaveNow();
+ File.WriteAllText(Storage.FileName,"bad xml");Check(Storage.Read().Version==3,"backup");SaveNow();
  foreach(var z in sizes){ClientSize=z;Snap("screen"+z.Width);ClickAt(1210,47);Check(page=="journal","journal click "+z.Width);Dismiss();}
  s.Full=true;ApplySize();Check(FormBorderStyle==FormBorderStyle.None&&Bounds==Screen.FromControl(this).Bounds,"fullscreen");s.Full=false;ApplySize();
  Menu("journal");Snap("journal");Menu("pause");Snap("pause");
@@ -69,14 +69,18 @@ partial class Game{
  Visit(4);SelectSlot(4);Visit(3);SelectSlot(0);Visit(3);Garden.Rest(s);Visit(3);Visit(13);ClickAt(926,404);Check(s.Bag.Seeds[7]==4,"solar hybrid");if(s.Bag.Wool<1){Dismiss();Visit(12);Visit(13);}ClickAt(970,551);Check(s.Can,"watering upgrade");Dismiss();
  Menu("rare");ClickAt(911,466);Visit(1);SelectSlot(2);Visit(0);SelectSlot(0);Visit(1);Check(s.Beds[0].Water&&s.Beds[1].Water,"group irrigation");Garden.Rest(s);Visit(1);Check(s.Bag.Fruit[7]>0,"solar harvest");
  Visit(9);ClickAt(970,618);ClickAt(765,566);Check(s.Mira==3,"Mira finale");Dismiss();
- Visit(10);ttl=0;Snap("restored");Visit(0);
+ Visit(10);ttl=0;Snap("restored");ThirdChapter();
  var trial=new Save{Clock=12};trial.Beds[0]=new Bed{Kind=5,Water=true};Garden.Tick(trial,1);Check(trial.Beds[0].Age==0,"dormant day");
  trial.Sites[0]=0;Garden.Tick(trial,1);Check(trial.Beds[0].Age>0,"greenhouse mushroom");
  trial.Sites[0]=-1;trial.Clock=22;trial.Beds[0].Age=0;Garden.Tick(trial,1);Check(trial.Beds[0].Age>0,"night mushroom");
- Check(SaveNow(),"v2 save");var v2=Storage.Read();Check(v2.Can&&v2.Reward&&v2.Mira==3&&v2.Sites.SequenceEqual(s.Sites),"v2 restore");
+ Check(SaveNow(),"v3 save");var v2=Storage.Read();Check(v2.Can&&v2.Reward&&v2.Mira==3&&v2.Sites.SequenceEqual(s.Sites),"v3 restore");
  var old=new Save{Version=1,Stage=6,Harvest=22};old.Pets=old.Pets.Take(2).ToArray();old.Bag.Seeds=new[]{1,2,3,4,5};old.Bag.Fruit=new int[5];old.Discovered=new bool[5];
  Storage.FileName=Storage.Original;Storage.Write(old);Storage.FileName=Path.GetFullPath("converted.xml");
- var converted=Storage.Read();Check(converted.Version==2&&converted.Stage==6&&converted.Harvest==22&&converted.Pets.Length==4&&converted.Bag.Seeds.Length==8&&converted.Bag.Seeds[4]==5,"v1 migration");
+ var converted=Storage.Read();Check(converted.Version==3&&converted.Stage==6&&converted.Harvest==22&&converted.Pets.Length==4&&converted.Bag.Seeds.Length==12&&converted.Bag.Seeds[4]==5,"v1 migration");
+ Storage.FileName=Path.GetFullPath("island-v2.xml");
+ old.Version=2;old.Forest=true;old.Fern=3;old.Reward=true;old.Bag.Gold=177;old.Bag.Seeds=new[]{0,0,4,0,1,2,3,4};old.Bag.Fruit=new int[8];old.Pets=new[]{new Pet(),new Pet(),new Pet(),new Pet()};old.Discovered=new bool[8];Storage.Write(old);
+ Storage.FileName=Path.GetFullPath("island-v3.xml");
+ var upgraded=Storage.Read();Check(upgraded.Version==3&&upgraded.Realm==1&&upgraded.Reward&&upgraded.Bag.Seeds[7]==4&&upgraded.Bag.Gold==177,"v2 migration priority");
  Storage.FileName=Path.GetFullPath("test.xml");
  File.AppendAllText("checks.txt","PASS");
  }

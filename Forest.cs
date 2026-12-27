@@ -6,8 +6,8 @@ using System.Windows.Forms;
 partial class Game {
  Bitmap forest;
  int placing=-1;
- int CropIcon(int k){return k<5?9+k:24+k-5;}
- void LoadExpansion(){
+ int CropIcon(int k){return k==11?36:k>=8?33+k-8:k<5?9+k:24+k-5;}
+ void LoadExpansion(){LoadRealms();
  using(var img=Read("woods"))forest=new Bitmap(img,1440,810);
  using(var sheet=Read("extras")){
  float f=sheet.Width/540f;
@@ -23,16 +23,17 @@ partial class Game {
  }
  }}
  void Travel(bool enter){
- Menu("");s.Forest=enter;s.X=enter?365:1010;s.Y=enter?465:401;
+ Menu("");s.Forest=enter;s.Realm=enter?1:0;s.X=enter?391:1010;s.Y=enter?371:401;
  Say(enter?"Грибной лес    •    Западная арка ведёт домой":"Ласточкина высота");SaveNow();
  }
  void ForestAct(int i){
  if(i==0){Travel(false);return;}
+ if(i>=8){Nursery(i);SaveNow();return;}
  if(i==1){ttl=0;if(!s.Met){s.Met=true;s.Fern=1;}Menu("fern");}
  else if(i<5)Say(Expansion.Ring(s,i-2));
  else if(i==5){
- if(s.Clock<s.NextSpores)Say("Споры ещё созревают. Загляни через час");
- else{s.NextSpores=s.Clock+1;s.Spore+=2;s.Bag.Seeds[5]++;Say("Лесные споры +2   •   Сонный гриб +1");}
+ if(s.Clock<s.NextSpores&&s.Spore>0)Say("Споры ещё созревают. Загляни через час");
+ else{s.NextSpores=s.Clock+1;s.Spore+=3;s.Bag.Seeds[5]++;Say("Лесные споры +3   •   Сонный гриб +1");}
  }else{
  int k=i-4;var p=s.Pets[k];
  if(p.Home&&p.Joy>85)Say(Book.Pets[k]+" уже сыт"+(k==3?"а":""));
@@ -68,16 +69,13 @@ partial class Game {
  void ForestScene(){
  g.DrawImage(forest,0,0,1440,810);
  using(var shade=new SolidBrush(RGB(0x161537,s.Song?24:80)))g.FillRectangle(shade,0,0,1440,810);
- for(int j=0;j<43;j++){
- double theta=j*2.39996;double x=706+Math.Sin(theta)*(559+20*Math.Cos(j)),y=436+Math.Cos(theta)*(184+12*Math.Sin(j*9));
- if(x<327&&y>334&&y<506)continue;
- for(int m=0;m<1+j%3;m++)Sprite(s.Song&&m==0?25:24,x+16*m,y+5*Math.Sin(j*m),18+j%27-m*3);}
+ ForestGarden();
  if(s.Reward){
  for(int j=0;j<18;j++){double x=689+Math.Sin(j*8.2+t*.34)*370,y=373+Math.Cos(j*21+t*.51)*135;
  double wing=3+Math.Abs(Math.Sin(t*7+j))*5;Glow(x,y,24,Gold,180);
  Oval(Gold,x-wing,y,wing*2,11);Oval(White,x+wing,y,wing*2,11);}
  }
- for(int j=0;j<34;j++){double x=1340+Math.Sin(j*17)*19,y=160+(j*43+t*140)%95;Line(0xa9e4ff,x,y,x-4,y+14,2,90);}
+ for(int j=0;j<34;j++){double x=1242+Math.Sin(j*17)*17,y=409+(j*43+t*140)%106;Line(0xa9e4ff,x,y,x-4,y+14,2,90);}
  for(int j=0;j<72;j++){
  double x=151+(j*71)%1140+Math.Sin(t+j)*37,y=534-(j*49+t*19)%382;
  Glow(x,y,13,s.Song?Gold:0x84ffe6,153);Oval(White,x,y,3,3);}
@@ -94,7 +92,7 @@ partial class Game {
  if(lit)Label("♫",x-25,y-121+Math.Sin(t*4)*6,50,27,Gold,true);}
  Sprite(icons[i],x,y-(i>=6?Math.Abs(Math.Sin(t*2))*9:0),i==5&&s.NextSpores>s.Clock?21:h[i],i==7);
  if(i==0)Glow(x,y-72,80,0x9880ff,177);
- if(i==1||i>=5){string str=i==1?"Нева":i==5?"Споры":Book.Pets[i-4];
+ if((hover==i&&i>=6)||i==1||i==5){string str=i==1?"Нева":i==5?"Споры":Book.Pets[i-4];
  Panel(x-48,y+3,96,27,12,Ink,Trim);Label(str,x-48,y+3,96,15,White,true,27);}
  }
  if(!drawn)ForestPlayer();

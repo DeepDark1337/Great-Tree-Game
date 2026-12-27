@@ -40,7 +40,9 @@ partial class Game:Form {
  if(dx!=0||dy!=0)CancelRoute();
  double speed=(s.Fast?370:252)*dt;
  moving=false;
- if(path.Count>0){Point p=path.Peek();dx=p.X-s.X;dy=p.Y-s.Y;speed=Math.Min(speed,Math.Sqrt(dx*dx+dy*dy));}
+ if(path.Count>0){Point p=path.Peek();dx=p.X-s.X;dy=p.Y-s.Y;}
+ if(s.Realm==3&&dx!=0&&((s.X>327&&s.X<521)||(s.X>900&&s.X<1100)))speed*=((dx>0)==(s.Wind==1))?1.35:.75;
+ if(path.Count>0)speed=Math.Min(speed,Math.Sqrt(dx*dx+dy*dy));
  double len=Math.Sqrt(dx*dx+dy*dy);
  if(len>0){
  if(Math.Abs(dx)>.1)facing=dx>0?1:-1;
@@ -55,6 +57,7 @@ partial class Game:Form {
  }
  void Act(int i){
  if(i<0||Island.Dist(s.X,s.Y,Island.Spots[i])>116){Say("Подойди ближе или щёлкни по объекту");return;}
+ if(s.Realm>1){RealmAct(i);return;}
  if(s.Forest){ForestAct(i);return;}
  if(i>=13){int plan=Array.IndexOf(s.Sites,i-13);if(plan>=0)Menu(plan==1?"mix":"build");return;}
  int before=s.Stage;
@@ -65,7 +68,7 @@ partial class Game:Form {
  else if(i==9)Menu("shop");
  else if(i==10){
  if(s.Stage==5){s.Stage=6;s.LightShow=6;s.Bag.Gold+=35;Menu("win");}
- else if(s.Stage==6)Travel(true);
+ else if(s.Stage==6){if(s.Root)Menu("routes");else Travel(true);}
  else Say("Арка спит. "+Book.Hints[s.Stage]);}
  else Say(Garden.Feed(s,i-11));
  Garden.Story(s);if(s.Stage!=before)SaveNow();

@@ -36,6 +36,7 @@ partial class Game {
  Button(s.Can?"Улучшено":"Шерсть 1   •   −12",872,532,210,()=>{if(s.Can)return;if(bag.Gold<12||bag.Wool<1){Say("Не хватает шерсти или монет");return;}bag.Wool--;bag.Gold-=12;s.Can=true;SaveNow();});
  }else if(page=="rare"){
  Label("Споры   "+s.Spore+"      •      Монеты   "+bag.Gold+"      •      Продать урожай Мире можно с фермы",342,190,760,16,Mint);
+ Button("Семена миров",668,128,219,()=>Menu("worldseeds"));
  for(int i=5;i<=7;i++){
  int k=i,y=250+(i-5)*98;var p=Book.Plants[i];Sprite(CropIcon(i),386,y+70,78);
  Label(p.Name+"   ·   "+bag.Seeds[i]+" сем.   /   "+bag.Fruit[i]+" пл.",444,y-2,417,19,Gold);

@@ -122,11 +122,107 @@ solar harvest True
 route 9 True
 Mira finale True
 route 10 True
+target centers and sizes 1 True
+route 8 True
+spring True
+route 9 True
+forest fragment True
+route 10 True
+apiary True
+route 0 True
+route 10 True
+routes 2 True
+travel 2 True
+target centers and sizes 2 True
+route 4 True
+owl True
+route 1 True
+route 1 True
+route 2 True
+route 3 True
+route 3 True
+route 3 True
+thaw True
+route 4 True
+hot spring True
+route 0 True
+route 10 True
+routes 3 True
+travel 3 True
+target centers and sizes 3 True
+bridge edges True
+route 1 True
+route 2 True
+east mail True
+route 3 True
+letter True
+route 2 True
+route 1 True
+return mail True
+route 4 True
+air parcel True
+route 0 True
+route 10 True
+routes 4 True
+travel 4 True
+target centers and sizes 4 True
+route 1 True
+route 3 True
+village lights True
+route 4 True
+fruit required True
+route 0 True
+route 0 True
+world seed True
+route 0 True
+route 0 True
+world seed True
+route 1 True
+route 1 True
+world seed True
+route 2 True
+route 2 True
+route 0 True
+route 1 True
+route 2 True
+world harvest True
+route 10 True
+routes 4 True
+travel 4 True
+target centers and sizes 4 True
+route 4 True
+ending True
+route 0 True
+route 10 True
+routes 5 True
+travel 5 True
+target centers and sizes 5 True
+route 1 True
+decor True
+route 4 True
+route 4 True
+route 4 True
+secret True
+route 0 True
+route 0 True
+route 0 True
+route 1 True
+route 1 True
+route 0 True
+route 1 True
+route 10 True
+routes 5 True
+travel 5 True
+target centers and sizes 5 True
+route 2 True
+festival True
+reload keeper True
 route 0 True
 dormant day True
 greenhouse mushroom True
 night mushroom True
-v2 save True
-v2 restore True
+v3 save True
+v3 restore True
 v1 migration True
+v2 migration priority True
 PASS

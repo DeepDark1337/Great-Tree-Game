@@ -34,7 +34,9 @@ partial class Game {
  Panel(1075,82,335,109,17,0xffe6ba,0x8b624e,241);
  Label("✦   "+Expansion.Title(s),1092,91,310,20,0x683843);Label(Expansion.Goal(s),1093,122,298,16,Ink,false,59);
  Hit(1075,82,335,109,()=>Menu("journal"));
+ if(!s.Forest&&s.Token>0)Button("Роса  × "+s.Token,25,672,165,UseDew,true);
  if(!s.Forest)Button("Стройка   B",25,733,165,()=>Menu("build"));
+ if(s.Stage==6){Button("Путь  •  "+s.Shards+" / 5",25,131,183,()=>Menu("guide"));}
  Button("Редкие   R",1238,733,171,()=>Menu("rare"),s.Slot==8);
  if(s.Slot==8)Sprite(CropIcon(s.Special),1190,779,63);
  Panel(383,705,674,92,31);
@@ -52,7 +54,7 @@ partial class Game {
  string msg="";
  if(ttl>0)msg=note;
  else if(id>=0){
- if(s.Forest)msg=Island.ForestLabels[id];
+ if(s.Forest)msg=s.Realm>1?Atlas.Labels[s.Realm][id]:Island.ForestLabels[id];
  else if(id>=13)msg=Expansion.Plans[Array.IndexOf(s.Sites,id-13)];
  else if(id>=8){msg=Island.Names[id-8];if(id>=11)msg+=s.Pets[id-11].Gifts>0?"  ·  забрать шерсть":"  ·  угостить плодом";}
  else{var b=s.Beds[id];msg=b.Kind<0?"Свободная грядка  ·  семена [2–6]":Book.Plants[b.Kind].Name+"  ·  "+(b.Ripe?"собрать":!b.Water?"нужна лейка [1]":(int)(100*b.Age/Book.Plants[b.Kind].Time)+" %");}
@@ -62,7 +64,7 @@ partial class Game {
  }
  void Overlay(){
  using(var b=new SolidBrush(RGB(0x141126,135)))g.FillRectangle(b,0,0,1440,810);
- if(ExpansionMenu())return;
+ if(WorldMenu()||ExpansionMenu())return;
  bool small=page=="intro"||page=="home"||page=="win";
  int y=small?370:96;
  Panel(297,y,846,small?343:625,32,Ink,Trim,249);
@@ -74,7 +76,7 @@ partial class Game {
  Label(page=="intro"?"Ходьба — WASD или стрелки. Щелчок — подойти и действовать.":page=="home"?"Esc   Вернуться в сад":"Награда   +35 монет   •   1 из 5",339,593,762,16,Mint,true);
  Button(page=="intro"?"Войти в сад":page=="home"?"Спать до утра":"В сад",568,642,304,()=>{if(page=="home"){Garden.Rest(s);SaveNow();}Dismiss();},true);return;
  }
- Label(page=="bag"?"Рюкзак":page=="shop"?"Лавка Миры":page=="map"?(s.Forest?"Грибной лес":"Ласточкина высота"):page=="journal"?"Дневник хранителя":"Игра на паузе",344,123,634,31,Gold);
+ Label(page=="bag"?"Рюкзак":page=="shop"?"Лавка Миры":page=="map"?Atlas.Names[s.Realm]:page=="journal"?"Дневник хранителя":"Игра на паузе",344,123,634,31,Gold);
  Button("Esc   Закрыть",935,129,166,Dismiss);
  if(page=="shop"||page=="bag"){
  bool buy=page=="shop";
@@ -91,7 +93,7 @@ partial class Game {
  else {Button("Редкие   R",921,585,161,()=>Menu("rare"));} if(!buy)for(int i=0;i<2;i++)Label(Book.Pets[i]+"   "+(s.Pets[i].Home?"Сытость "+(int)s.Pets[i].Joy+" %":"Ждёт угощения")+"   ·   "+Book.Habits[i],346,588+i*34,752,17,Mint);
  Label(ttl>0?note:buy?"Мира   •   «Подсолнечник поёт, когда рядом другие культуры»":"Лейка наполняется сама. Вода не закончится.",347,659,746,16,Gold);
  }else if(page=="journal"){
- Label("Осколки   "+(s.Stage==6?1:0)+" / 5     •     "+Expansion.Title(s),345,189,748,23,Mint);
+ Label("Осколки   "+s.Shards+" / 5     •     "+Expansion.Title(s),345,189,748,23,Mint);
  Label(Expansion.Goal(s),345,227,755,18);
  for(int i=0;i<6;i++){int row=293+i*45;Label(Book.Axes[i],345,row,198,17);
  for(int j=0;j<2;j++){int x=547+j*277;var v=(j==0?s.West:s.East)[i];Line(0x584357,x,row+14,x+191,row+14,12);Line(j==0?0x91d8bf:0xc6acfd,x,row+14,x+v*1.91,row+14,10);Label(((int)v).ToString(),x+207,row,45,16);}}
@@ -99,7 +101,7 @@ partial class Game {
  Label("Нева   "+s.Fern+" / 3      •      Мира   "+s.Mira+" / 3      •      Знакомство с Мирой — в лавке",348,661,756,16,Gold);
  Label("Луна выше 35 зовёт светлячков и даёт +2 монеты за сбор ночью. Тепло выше 44 привлекает бабочек. Облака выше 26 поднимают островки и ускоряют добычу шерсти. Свойства культур — в рюкзаке [I].",345,557,747,17,White,false,100);
  }else if(page=="map"){
- if(s.Forest){ForestMap();return;}
+ if(s.Forest){RealmMap();return;}
  g.DrawImage(land,345,198,750,422);
  for(int i=8;i<13;i++){var p=Island.Spots[i];int x=345+(int)(p.X*.52),v=198+(int)(p.Y*.52);
  Sprite(new[]{0,1,2,6,7}[i-8],x,v,i<11?90:50);Label(Island.Names[i-8].Split(' ')[0],x-62,v,124,17,Ink,true);}

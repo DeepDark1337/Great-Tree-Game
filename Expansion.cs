@@ -26,6 +26,7 @@ static class Expansion {
  }
  public static string Title(Save s){
  if(s.Stage<6)return Book.Titles[s.Stage];
+ if(s.Reward)return Atlas.Title(s);
  if(!s.Met)return "За порогом";
  if(!s.Song)return "Мелодия грибницы";
  if(!s.Reward)return "Сад для Невы";
@@ -36,7 +37,7 @@ static class Expansion {
  if(!s.Met)return s.Forest?"Найди травницу Неву на севере поляны.":"Пройди через арку к травнице Неве.";
  if(!s.Song&&!s.Forest)return "Вернись в лес через арку. Нева ждёт тебя.";
  if(!s.Song)return "Повтори мелодию трёх грибов по подсказке Невы.   "+s.Sequence+" / 3";
- if(s.Reward)return "Лес поёт. Загляни к Мире или вырасти гибриды.";
+ if(s.Reward)return Atlas.Goal(s);
  if(s.Bag.Fruit[6]>0)return "Отнеси плод Лунного хора Неве в лес.";
  if(s.Bag.Seeds[6]>0||s.Beds.Any(b=>b.Kind==6))return "Вырасти Лунный хор. Выбор семян — R.";
  if(s.Sites[1]<0)return "На ферме построй мастерскую через B.";

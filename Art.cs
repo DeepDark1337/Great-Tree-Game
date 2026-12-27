@@ -6,7 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Collections.Generic;
 partial class Game {
- Graphics g;Bitmap land;Bitmap[] a=new Bitmap[27];Bitmap portrait;
+ Graphics g;Bitmap land;Bitmap[] a=new Bitmap[37];Bitmap portrait;
  Bitmap Read(string name){using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))using(var im=new Bitmap(stream))return new Bitmap(im);}
  void LoadArt(){
  LoadExpansion();using(var bg=Read("land"))land=new Bitmap(bg,1440,810);
@@ -94,7 +94,7 @@ partial class Game {
  }
  }
  void Scene(){
- if(s.Forest){ForestScene();return;}
+ if(s.Realm>1){RealmScene();return;}if(s.Forest){ForestScene();return;}
  g.DrawImage(land,0,0,1440,810);
  for(int j=0;j<18;j++){double X=30+(j*427+t*8)%1500,Y=29+(j*29)%95;Oval(0xffecf5,X,Y,182,26,21);}
  for(int j=0;j<40;j++){double q=(t*.45+j*.126)%1;Oval(0xe6feff,150+q*178+Math.Cos(j*12)*26,613+q*74+Math.Sin(j*7)*14,8,3,170);}
@@ -136,6 +136,7 @@ partial class Game {
  }
  Ecology(0,s.West);Ecology(1,s.East);
  for(int i=0;i<8;i++)if(s.Beds[i].Kind==0&&s.Beds[i].Water)Glow(Island.Spots[i].X,Island.Spots[i].Y-21,76,0x6ecfff,(int)(night*106));
+ if(s.Keeper)Decorate();
  if(water>0)for(int j=0;j<15;j++){double u=(j*.07+t*2)%1;Point p=Island.Spots[wet];Oval(0xa3edff,s.X+(p.X-s.X)*u+Math.Sin(j)*15,s.Y-44+(p.Y-s.Y+44)*u-65*Math.Sin(u*Math.PI),5,8);}
  if(path.Count>0){var p=path.Last();Oval(0xffeda3,p.X,p.Y,22,11,160);}
  }

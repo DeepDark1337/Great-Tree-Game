@@ -18,6 +18,9 @@ static class Garden {
  if(b.Water)goal[1]+=17;
  if(b.Kind==6)goal[3]+=power;
  if(b.Kind==7)goal[4]+=power;
+ if(b.Kind==8)goal[2]-=power*.6;
+ if(b.Kind==9)goal[5]+=power*.8;
+ if(b.Kind==11)goal[3]+=power;
  if(b.Kind==1)goal[4]-=20;
  }
  for(;bits>0;bits>>=1)goal[5]+=(bits&1)*11;
@@ -34,7 +37,7 @@ static class Garden {
  var v=i<4?s.West:s.East;
  bool roof=Expansion.Covered(s,i);
  if(b.Kind==5&&!roof&&s.Sun>.35)continue;
- double bonus=b.Kind==0?1-s.Sun:b.Kind==1?s.Sun*.65:b.Kind==2?(Diversity(s)>1?.75:0):b.Kind==3?v[4]/100:v[2]/100;
+ double bonus=b.Kind==8?(100-v[2])/65:b.Kind==9?v[4]/75:b.Kind==10?Diversity(s)*.32:b.Kind==0?1-s.Sun:b.Kind==1?s.Sun*.65:b.Kind==2?(Diversity(s)>1?.75:0):b.Kind==3?v[4]/100:v[2]/100;
  b.Age+=dt*(1+(roof?.52:0)+bonus+(v[5]>60?.25:0)+v[1]*.002);
  }
  for(int i=0;i<4;i++){
@@ -52,14 +55,14 @@ static class Garden {
  public static string Use(Save s,int i){
  var b=s.Beds[i];var bag=s.Bag;
  if(b.Ripe){
- int count=b.Kind==7&&(i<4?s.West:s.East)[2]>50?2:1;bag.Fruit[b.Kind]+=count;s.Harvest++;s.Discovered[b.Kind]=true;
+ if(b.Kind==11)bag.Seeds[11]++;int count=b.Kind==7&&(i<4?s.West:s.East)[2]>50?2:1;bag.Fruit[b.Kind]+=count;s.Harvest++;s.Discovered[b.Kind]=true;
  var name=Book.Plants[b.Kind].Name;bool moon=s.Sun<.3&&(i<4?s.West:s.East)[3]>35;
  if(moon)bag.Gold+=2;s.Beds[i]=new Bed();return name+"   +"+count+(moon?"   •   Лунная роса   +2 монеты":"");
  }
  if(s.Energy<3)return "Отдохни у дома или немного подожди";
  if(b.Kind<0){
  int k=s.Slot==8?s.Special:s.Slot-1;
- if(k<0||k>=8)return "Выбери семена клавишами 2–6";
+ if(k<0||k>=12)return "Выбери семена клавишами 2–6";
  if(bag.Seeds[k]==0)return "Семена закончились. Загляни в лавку";
  bag.Seeds[k]--;b.Kind=k;s.Energy-=3;return "Посажено! Выбери лейку [1]";
  }

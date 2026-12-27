@@ -38,6 +38,7 @@ partial class Game {
   g.ScaleTransform(hero.Mirror?-.5f:.5f,.5f+breath);
   g.DrawImage(heroFrames[pose],-128,-238,256,248);
   g.Restore(saved);
+  TrailLight(pose);
   if(pose==19)WaterStream();
   if(hero.Action==Gesture.Plant&&hero.Time>=.25&&hero.Time<.51){
    double u=(hero.Time-.25)/.26;

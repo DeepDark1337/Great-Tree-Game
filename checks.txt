@@ -20,7 +20,22 @@ basket raised True
 release basket True
 24 transparent hero frames loaded True
 x64 window True
+bed centre 0 True
+bed centre 1 True
+bed centre 2 True
+bed centre 3 True
+bed centre 4 True
+bed centre 5 True
+bed centre 6 True
+bed centre 7 True
+pen and path True
+wet soil shading True
+lantern texture True
 intro button True
+night hero on map 0 at 1280 True
+night hero on map 0 at 960 True
+night hero on map 0 at 1600 True
+night hero on map 0 at 1920 True
 toolbar True
 bag True
 local moon True
@@ -90,6 +105,10 @@ journal click 1920 True
 fullscreen True
 route 10 True
 portal enter True
+night hero on map 1 at 1280 True
+night hero on map 1 at 960 True
+night hero on map 1 at 1600 True
+night hero on map 1 at 1920 True
 route 1 True
 meet herbalist True
 route 2 True

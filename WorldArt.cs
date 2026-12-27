@@ -20,10 +20,12 @@ partial class Game{
  for(int i=0;i<5;i++){
  double x=1057+Math.Cos(i*62+t)*77,y=557+Math.Sin(i*17+t)*24;
  Oval(0xb3f8ff,x,y,23,3,135);}
- if(s.Root)for(int k=0;k<6;k++)Sprite(k%3==0?25:24,337+k*36,520+Math.Sin(k*2)*16+k*16,40+k%9);
- for(int i=8;i<=10;i++){var p=Island.Spots[i];if(s.Reward||hover==i){
- Glow(p.X,p.Y-13,42,Mint,95);
- NamePlate(i==8?"Родник":i==9?"Питомник":"Пасека",p.X,p.Y+1,Mint);}}
+ if(s.Root){
+  Sprite(FireCap+3,353,523,40);
+  Sprite(FireCap+1,432,562,45);
+  Sprite(FireCap+3,497,594,39);
+ }
+ if(s.Reward&&!s.Root){var p=Island.Spots[s.Bottle?9:8];Glow(p.X,p.Y-13,42,0xffebb2,72);}
  }
  void Decorate(){
  int c=new[]{Gold,0x9bffef,0xff9bcc}[s.Garlands];

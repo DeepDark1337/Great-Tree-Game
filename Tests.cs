@@ -25,7 +25,7 @@ partial class Game{
  OnMouseDown(new MouseEventArgs(MouseButtons.Left,1,(int)(ClientSize.Width/2+(x-720)*ScaleGame),(int)(ClientSize.Height/2+(y-405)*ScaleGame),0));
  }
  void PlayTest(){
- timer.Stop();CheckMotion();CheckHero();if(Environment.GetCommandLineArgs().Contains("--hero")){HeroFrames();return;}if(Environment.GetCommandLineArgs().Contains("--pen")){PenFrames();return;}Check(Visible&&Environment.Is64BitProcess,"x64 window");Snap("intro");ClickAt(721,661);Check(!s.Intro&&page=="","intro button");Snap("start");
+ timer.Stop();if(Environment.GetCommandLineArgs().Contains("--visual")){CheckLight();return;}CheckMotion();CheckHero();if(Environment.GetCommandLineArgs().Contains("--hero")){HeroFrames();return;}if(Environment.GetCommandLineArgs().Contains("--pen")){PenFrames();return;}Check(Visible&&Environment.Is64BitProcess,"x64 window");CheckLandmarks();Snap("intro");ClickAt(721,661);Check(!s.Intro&&page=="","intro button");Snap("start");CheckNightViews();
  ClickAt(595,754);Check(s.Slot==2,"toolbar");
  ClickAt(1007,755);Check(page=="bag","bag");Dismiss();
  var demo=new Save();demo.Beds[0].Kind=0;demo.Beds[0].Water=true;demo.Clock=21;
@@ -50,7 +50,7 @@ partial class Game{
  foreach(var z in sizes){ClientSize=z;Snap("screen"+z.Width);ClickAt(1210,47);Check(page=="journal","journal click "+z.Width);Dismiss();}
  s.Full=true;ApplySize();Check(FormBorderStyle==FormBorderStyle.None&&Bounds==Screen.FromControl(this).Bounds,"fullscreen");s.Full=false;ApplySize();
  Menu("journal");Snap("journal");Menu("pause");Snap("pause");
- Dismiss();Visit(10);Check(s.Forest,"portal enter");ttl=0;Snap("forest");
+ Dismiss();Visit(10);Check(s.Forest,"portal enter");ttl=0;Snap("forest");CheckNightViews();
  Visit(1);Check(s.Met&&page=="fern","meet herbalist");Snap("fern");Dismiss();
  Visit(2);Check(s.Sequence==0,"wrong note resets");Visit(3);Visit(4);Visit(2);Check(s.Song,"melody");
  Visit(5);Visit(6);Visit(7);Check(s.Pets[2].Home&&s.Pets[3].Home&&hero.Action==Gesture.Reach,"dragon fox");

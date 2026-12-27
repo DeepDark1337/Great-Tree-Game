@@ -8,7 +8,7 @@ partial class Game {
  int placing=-1;
  int CropIcon(int k){return k==11?36:k>=8?33+k-8:k<5?9+k:24+k-5;}
  void LoadExpansion(){LoadRealms();
- using(var img=Read("woods"))forest=new Bitmap(img,1440,810);
+ using(var img=Read("woods"))forest=Woodland(img);
  using(var sheet=Read("extras")){
  float f=sheet.Width/540f;
  int[][] rects={new[]{5,1,171,170},new[]{191,12,157,160},new[]{357,2,179,172},
@@ -63,30 +63,55 @@ partial class Game {
  Label(used?"Занято":i%2==0?"Запад":"Восток",p.X-75,p.Y-19,150,16,used?Gold:Mint,true);}
  Panel(385,682,670,64);Label("Выбери свободную площадку    •    Esc отменяет перенос",385,682,670,19,White,true,64);
  }
- void ForestScene(){
- g.DrawImage(forest,0,0,1440,810);
- using(var shade=new SolidBrush(RGB(0x161537,s.Song?24:80)))g.FillRectangle(shade,0,0,1440,810);
- ForestGarden();
- for(int j=0;j<12;j++){double x=1242+Math.Sin(j*17)*17,y=409+(j*43+t*140)%106;Line(0xa9e4ff,x,y,x-4,y+14,2,68);}
- int[] icons={2,23,24,24,24,24};int[] h={186,132,73,77,74,53,70,70};
- bool drawn=false;
- foreach(int i in Enumerable.Range(0,8).OrderBy(k=>Island.Woods[k].Y)){
- var p=Island.Woods[i];int x=p.X,y=p.Y;
- if(!drawn&&s.Y<y){DrawHero();drawn=true;}
- if(i>=6){ShowForestPet(i-4,x,y);}
- else Shadow(x,y,h[i]);if(i>=2&&i<=4){
- int c=new[]{0xff713d,0x69dbff,0xffda51}[i-2];bool lit=s.Song||(i==3&&s.Sequence>0)||(i==4&&s.Sequence>1);
- Glow(x,y-31,91,c,lit?255:119);
- Panel(x-55,y+5,110,30,14,Ink,c);
- Label(Island.ForestLabels[i],x-55,y+5,110,16,c,true,30);
- if(lit)Label("♫",x-25,y-121+Math.Sin(t*4)*6,50,27,Gold,true);}
- if(i<6)Sprite(icons[i],x,y,i==5&&s.NextSpores>s.Clock?21:h[i]);
- if(i==0)Glow(x,y-72,80,0x9880ff,177);
- if((hover==i&&i>=6)||i==1||i==5){string str=i==1?"Нева":i==5?"Споры":Book.Pets[i-4];
- Panel(x-48,y+3,96,27,12,Ink,Trim);Label(str,x-48,y+3,96,15,White,true,27);}
+ bool ForestFocus(int i){
+  return hover>=0?hover==i:Island.Nearest(s.X,s.Y)==i;
  }
- if(!drawn)DrawHero();
- ForestVisitors();
- if(path.Count>0){var p=path.Last();Oval(Gold,p.X,p.Y,22,11);}
+ bool Resonates(int i){
+  return s.Song||(i==3&&s.Sequence>0)||(i==4&&s.Sequence>1);
+ }
+ static readonly int[] gillLight={0xf0ac7e,0xb4d4ed,0xf4d996};
+ void ForestScene(){
+  double night=1-s.Sun;
+  g.DrawImage(forest,0,0,1440,810);
+  using(var shade=new SolidBrush(RGB(0x20273d,s.Song?12:37)))g.FillRectangle(shade,0,0,1440,810);
+  ForestGarden();
+  for(int j=0;j<7;j++){double x=1242+Math.Sin(j*17)*17,y=409+(j*43+t*140)%106;Line(0xc9dfe8,x,y,x-4,y+14,2,46);}
+  int[] h={186,132,78,79,71,s.NextSpores>s.Clock?24:49,70,70};
+  bool drawn=false;
+  foreach(int i in Enumerable.Range(0,8).OrderBy(k=>Island.Woods[k].Y)){
+   var p=Island.Woods[i];int x=p.X,y=p.Y;
+   if(!drawn&&s.Y<y){DrawHero();drawn=true;}
+   if(i>=6){ShowForestPet(i-4,x,y);continue;}
+   Shadow(x,y,h[i]*.85);
+   if(i>=2&&i<=4&&Resonates(i))Glow(x,y-26,65,gillLight[i-2],60);
+   Sprite(i==0?2:i==1?23:FireCap+i-2,x,y,h[i]);
+  }
+  if(!drawn)DrawHero();
+  Dusk(night*.93);
+  Glow(245,254,64,0xa99ce3,72);
+  if(night>.02){
+   foreach(var p in new[]{new Point(795,45),new Point(329,107),new Point(76,190),new Point(804,195)})
+    Glow(p.X,p.Y,92,0xffbb60,(int)(night*103));
+   Glow(814,183,43,0xffbf6a,(int)(night*76));
+  }
+  ForestVisitors();
+  for(int i=1;i<=7;i++){
+   var p=Island.Woods[i];int x=p.X,y=p.Y;
+   bool clue=i>=2&&i<=4;
+   if(clue){
+    bool lit=Resonates(i);
+    Glow(x,y-33,37,gillLight[i-2],(int)((lit?52:14)+night*54));
+    if(lit&&!s.Song)Label("♫",x-20,y-111+Math.Sin(t*3)*3,40,22,Gold,true);
+   }
+   if(ForestFocus(i)||clue&&s.Met&&!s.Song||i==1&&!s.Met||i==5&&s.Met&&s.Spore==0&&!s.Root){
+    string str=i==1?"Нева":i==5?"Споры":clue?Island.ForestLabels[i]:Book.Pets[i-4];
+    NamePlate(str,x,y+4,clue&&Resonates(i)?Gold:0xe9d2b1);
+   }
+  }
+  for(int i=8;i<=10;i++)if(ForestFocus(i)||s.Reward&&!s.Root&&i==(s.Bottle?9:8)||i==10&&s.Root&&s.NextBloom==0){
+   var p=Island.Spots[i];
+   NamePlate(i==8?"Родник":i==9?"Питомник":"Пасека",p.X,p.Y+1,0xe9d2b1);
+  }
+  if(path.Count>0){var p=path.Last();Oval(Gold,p.X,p.Y,22,11);}
  }
 }

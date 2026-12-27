@@ -74,8 +74,8 @@ partial class Game {
  void ForestVisitors(){
   if(s.Sun>.24)Fly(3,1281,249,39,22,32,.8);
   if(s.Reward){
-   Fly(1,387,498,61,23,42,2.4);
-   Fly(2,1149,407,57,38,46,3.8);
+   if(s.Sun>.35)Fly(1,387,498,61,23,42,2.4);
+   else Fly(2,1149,407,57,38,46,3.8);
   }else if(s.Song)Fly(2,1149,407,57,38,43,3.8);
  }
  void FlowerBorders(){

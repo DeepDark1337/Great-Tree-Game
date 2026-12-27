@@ -1,0 +1,11 @@
+/bin/
+/obj/
+/Win64/
+/Tests/
+*.exe
+*.pdb
+*.bak
+*.tmp
+island.xml
+.vs/
+

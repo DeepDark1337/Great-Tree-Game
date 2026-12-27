@@ -82,7 +82,7 @@ partial class Game {
   // Leave the central path open and group flowers along the cliff.
   int beds=Math.Min(4,(s.Flowers+2)/3);
   for(int j=0;j<beds;j++){
-   int x=595+j*114;
+   int x=Island.Farm[2+j%2+4*(j/2)].X-22;
    for(int k=0;k<3;k++)Sprite(k==1?11:9,x+22*k,635+6*Math.Cos(j+k),27+4*k);
   }
   if(s.Stage!=6)return;

@@ -7,6 +7,25 @@ partial class Game {
    Point p=Island.Farm[i];
    Check(Island.Pick(p.X,p.Y)==i&&!Island.Free(p.X,p.Y),"bed centre "+i);
   }
+  for(int i=0;i<8;i++){
+   Point p=Island.Farm[i];
+   foreach(var corner in rims[i])
+    Check(Island.Pick((int)Math.Round(corner.X),(int)Math.Round(corner.Y))==i,"frame corner "+i);
+   Check(Island.Free(p.X,524)&&Island.Pick(p.X,524)<0,"open aisle "+i);
+   Check(plots[i,0].GetPixel(160,84).GetBrightness()>plots[i,1].GetPixel(160,84).GetBrightness(),"projected wet soil "+i);
+   for(int side=0;side<=1;side++){
+    var near=rims[i][3-side];var far=rims[i][side];
+    double intercept=near.X+(far.X-near.X)*(-412-near.Y)/(far.Y-near.Y);
+    Check(Math.Abs(intercept-851)<.01,"shared vanishing point "+i+" side "+side);
+   }
+  }
+  var prior=new Save{X=650,Y=478};
+  BedsView.RestorePosition(prior);
+  Check(Island.Free(prior.X,prior.Y)&&prior.X==650&&Math.Abs(prior.Y-478)<32,"old farm position");
+  var woods=new Save{X=650,Y=478,Forest=true,Realm=1};
+  BedsView.RestorePosition(woods);
+  Check(woods.X==650&&woods.Y==478,"other realm position");
+  Check(contact.GetPixel(48,18).A<=64&&contact.GetPixel(48,18).A>contact.GetPixel(30,18).A&&contact.GetPixel(0,18).A==0,"feathered contact");
   Check(!Island.Free(392,469)&&Island.Free(407,547),"pen and path");
   Check(a[Soil].GetPixel(190,90).GetBrightness()>a[DampSoil].GetPixel(190,90).GetBrightness(),"wet soil shading");
   Check(a[Lantern].GetPixel(92,212).A>80,"lantern texture");

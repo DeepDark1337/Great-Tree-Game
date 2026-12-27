@@ -26,21 +26,20 @@ partial class Game {
    dc.SmoothingMode=SmoothingMode.AntiAlias;
    dc.FillPolygon(wet,new[]{new Point(92,45),new Point(310,45),new Point(330,120),new Point(69,120)});
   }
+  LoadPlots();
   Disposed+=(sender,args)=>{for(int i=Soil;i<=DampSoil;i++)a[i].Dispose();};
  }
  void Detail(int id,int x,int y,int w,int h,bool flip=false){
+  if(id==FenceIvy||id==FenceDaisy||id==Trough)Ground(id,x,y,w,h,flip);
   g.DrawImage(Miniature(id,h*2),new Rectangle(x+(flip?w/2:-w/2),y-h,flip?-w:w,h));
  }
  void Plot(int i){
   var p=Island.Spots[i];
   int x=p.X,y=p.Y;
-  Shadow(x,y+21,123);
-  // A shear follows the playable rows without changing the map's hit areas.
-  var tile=Miniature(s.Beds[i].Water?DampSoil:Soil,142);
-  g.DrawImage(tile,new[]{new Point(x-58,y-32),new Point(x+88,y-32),new Point(x-89,y+41)});
+  g.DrawImage(plots[i,s.Beds[i].Water?1:0],x-FrameW/2,y-FrameH/2,FrameW,FrameH);
   if(hover==i){
    using(var pen=new Pen(RGB(0xffe6aa,220),2.5f){LineJoin=LineJoin.Round})
-    g.DrawPolygon(pen,new[]{new Point(x-35,y-26),new Point(x+57,y-26),new Point(x+43,y+13),new Point(x-64,y+13)});
+    g.DrawPolygon(pen,rims[i]);
   }
  }
  void Pave(){
@@ -52,6 +51,11 @@ partial class Game {
    int[][] patches={new[]{523,343,75,31},new[]{574,365,76,33},new[]{634,384,68,27},
     new[]{1072,353,79,31},new[]{1020,376,70,30},new[]{370,512,66,29},new[]{433,529,77,32}};
    foreach(var p in patches)dc.DrawImage(tile,new Rectangle(p[0],p[1],p[2],p[3]),0,0,tile.Width,tile.Height,GraphicsUnit.Pixel,attr);
+   // Bed positions are fixed. Bake the contact shade once, below both soil states.
+   for(int i=0;i<8;i++)using(var mask=Footprint(plots[i,0])){
+    var p=Island.Farm[i];
+    dc.DrawImage(mask,p.X-mask.Width/4f,p.Y+FrameH/2+(ShadowPad-mask.Height)/2f,mask.Width/2f,mask.Height/2f);
+   }
   }
  }
  void PathsAndPen(){

@@ -52,7 +52,7 @@ partial class Game {
  }
  void Buildings(Action<double,Action> add){
  for(int j=0;j<4;j++){int id=j;if(s.Sites[j]<0)continue;var p=Expansion.Lots[s.Sites[j]];
- add(p.Y,()=>{Shadow(p.X,p.Y,164);Sprite(Expansion.Icons[id],p.X,p.Y,id==0?152:id==1?131:id==2?109:75);
+ add(p.Y,()=>{Grounded(Expansion.Icons[id],p.X,p.Y,id==0?152:id==1?131:id==2?109:75);
  if(id==2){for(int k=0;k<4;k++)Oval(0xa5ffff,p.X+Math.Sin(t*2+k)*25,p.Y-37-((t+k*.25)%1)*45,3,5);}
 
  });}
@@ -98,9 +98,9 @@ partial class Game {
    var p=Island.Woods[i];int x=p.X,y=p.Y;
    if(!drawn&&s.Y<y){DrawHero();drawn=true;}
    if(i>=6){ShowForestPet(i-4,x,y);continue;}
-   Shadow(x,y,h[i]*.85);
+   if(i==1)Shadow(x,y,54);
    if(i>=2&&i<=4&&Resonates(i))Glow(x,y-26,65,gillLight[i-2],60);
-   Sprite(i==0?2:i==1?23:FireCap+i-2,x,y,h[i]);
+   if(i==1)Sprite(23,x,y,h[i]);else Grounded(i==0?2:FireCap+i-2,x,y,h[i]);
   }
   if(!drawn)DrawHero();
   Dusk(night*.93);

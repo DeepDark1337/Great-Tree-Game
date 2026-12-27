@@ -64,16 +64,16 @@ partial class Game {
  }
  void Hearth(int i,int x,int y){
   int fire=s.Fires[i-1];
-  Shadow(x,y+10,146);
+  Ground(SnowRaft,x,y+37,149,77);
   Detail(SnowRaft,x,y+37,149,77);
-  Shadow(x,y-2,80);
-  Sprite(27,x,y,98);
+  Grounded(27,x,y,98);
   if(fire>0)Glow(x+6,y-30,25+fire*9,0xff982e,40+fire*20);
  }
  void HighWind(int x,int y){
   // Mirror the fabric around the pole, keeping the clickable foot anchored.
   int sign=s.Wind==1?1:-1;
   int width=(int)(87+Math.Sin(t*4)*4);
+  Ground(Sock,x+sign*width*34/100,y,width,95,sign<0);
   Detail(Sock,x+sign*width*34/100,y,width,95,sign<0);
  }
  void RealmLights(int r,double night){

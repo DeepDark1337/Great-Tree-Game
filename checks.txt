@@ -28,6 +28,73 @@ bed centre 4 True
 bed centre 5 True
 bed centre 6 True
 bed centre 7 True
+frame corner 0 True
+frame corner 0 True
+frame corner 0 True
+frame corner 0 True
+open aisle 0 True
+projected wet soil 0 True
+shared vanishing point 0 side 0 True
+shared vanishing point 0 side 1 True
+frame corner 1 True
+frame corner 1 True
+frame corner 1 True
+frame corner 1 True
+open aisle 1 True
+projected wet soil 1 True
+shared vanishing point 1 side 0 True
+shared vanishing point 1 side 1 True
+frame corner 2 True
+frame corner 2 True
+frame corner 2 True
+frame corner 2 True
+open aisle 2 True
+projected wet soil 2 True
+shared vanishing point 2 side 0 True
+shared vanishing point 2 side 1 True
+frame corner 3 True
+frame corner 3 True
+frame corner 3 True
+frame corner 3 True
+open aisle 3 True
+projected wet soil 3 True
+shared vanishing point 3 side 0 True
+shared vanishing point 3 side 1 True
+frame corner 4 True
+frame corner 4 True
+frame corner 4 True
+frame corner 4 True
+open aisle 4 True
+projected wet soil 4 True
+shared vanishing point 4 side 0 True
+shared vanishing point 4 side 1 True
+frame corner 5 True
+frame corner 5 True
+frame corner 5 True
+frame corner 5 True
+open aisle 5 True
+projected wet soil 5 True
+shared vanishing point 5 side 0 True
+shared vanishing point 5 side 1 True
+frame corner 6 True
+frame corner 6 True
+frame corner 6 True
+frame corner 6 True
+open aisle 6 True
+projected wet soil 6 True
+shared vanishing point 6 side 0 True
+shared vanishing point 6 side 1 True
+frame corner 7 True
+frame corner 7 True
+frame corner 7 True
+frame corner 7 True
+open aisle 7 True
+projected wet soil 7 True
+shared vanishing point 7 side 0 True
+shared vanishing point 7 side 1 True
+old farm position True
+other realm position True
+feathered contact True
 pen and path True
 wet soil shading True
 lantern texture True

@@ -13,7 +13,7 @@ partial class Game:Form {
  static Size[] sizes={new Size(1280,720),new Size(960,540),new Size(1600,900),new Size(1920,1080)};
  float ScaleGame{get{return Math.Min(ClientSize.Width/1440f,ClientSize.Height/810f);}}
  public Game(Save state){
- s=state;Island.World=s;Text="Осколки Великого Древа   •   Ласточкина высота";DoubleBuffered=true;BackColor=Color.Black;StartPosition=FormStartPosition.CenterScreen;MinimumSize=new Size(800,490);
+ s=state;Island.World=s;BedsView.RestorePosition(s);Text="Осколки Великого Древа   •   Ласточкина высота";DoubleBuffered=true;BackColor=Color.Black;StartPosition=FormStartPosition.CenterScreen;MinimumSize=new Size(800,490);
  LoadArt();ApplySize();page=s.Intro?"intro":"";
  timer.Interval=16;timer.Tick+=(a,b)=>{double n=watch.Elapsed.TotalSeconds;double dt=Math.Min(.1,n-last);last=n;UpdateGame(dt);Invalidate();};
  Shown+=(a,b)=>timer.Start();

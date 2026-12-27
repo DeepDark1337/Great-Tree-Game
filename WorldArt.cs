@@ -42,27 +42,27 @@ partial class Game{
     Sprite(35,668,564,39);Sprite(35,755,575,51,true);
     Sprite(35,1009,511,46,true);Sprite(35,1038,498,34);
    }
-   if(s.Keeper){Glow(720,232,237,Mint,89);Sprite(36,720,372,512);Fly(2,740,240,150,38,33,1.3);}
+   if(s.Keeper){Glow(720,232,237,Mint,89);Grounded(36,720,372,512);Fly(2,740,240,150,38,33,1.3);}
   }
   if(FestivalLive())Fly(1,582,201,81,31,34,2.4);
  }
  void Landmark(int r,int i,int x,int y){
   if(r==2&&i>0&&i<4){Hearth(i,x,y);return;}
   if(r==5&&i==4)return;
-  Shadow(x,y,r==4&&i<4&&i!=0?42:76);
-  if(i==0){Sprite(2,x,y,r==3?109:143);return;}
+  if(i==4)Shadow(x,y,64);
+  if(i==0){Grounded(2,x,y,r==3?109:143);return;}
   switch(r){
    case 2:Sprite(30,x,y+Math.Sin(t)*3,91);break;
    case 3:
     if(i==2)HighWind(x,y);
     else if(i==4)Sprite(31,x,y-7+Math.Sin(t*2)*8,82);
-    else Sprite(i==1?Postbox:Bell,x,y,i==1?81:98);
+    else Grounded(i==1?Postbox:Bell,x,y,i==1?81:98);
     break;
    case 4:
     if(i==4)Sprite(32,x,y+Math.Sin(t*3)*7,100);
-    else Sprite((s.Lights&(1<<(i-1)))!=0?Alight:Unlit,x,y,104);
+    else Grounded((s.Lights&(1<<(i-1)))!=0?Alight:Unlit,x,y,104);
     break;
-   case 5:Sprite(i==1?29:i==2?17:23,x,y,i==2?72:112);break;
+   case 5:Grounded(i==1?29:i==2?17:23,x,y,i==2?72:112);break;
   }
  }
  void RealmHints(int r){

@@ -33,7 +33,7 @@ partial class Game{
  Check(demo.West[3]>35&&demo.East[3]<35,"local moon");Garden.Use(demo,0);Check(demo.Bag.Gold==27,"dew");
  for(int i=0;i<40;i++)Garden.Tick(demo,.3);Check(demo.West[3]<35,"reversible");
  Check(!demo.Bag.Trade(4,true),"no negative inventory");demo.Bag.Gold=0;Check(!demo.Bag.Trade(3,false),"no debt");
- Check(!Island.Free(300,460)&&!Island.Free(550,315)&&!Island.Free(1000,698)&&!Island.Free(850,478),"collisions");
+ Check(!Island.Free(300,460)&&!Island.Free(550,315)&&!Island.Free(1000,698)&&!Island.Free(793,478)&&Island.Free(851,478),"collisions");
  OnKeyDown(new KeyEventArgs(Keys.A));UpdateGame(.08);OnKeyUp(new KeyEventArgs(Keys.A));Check(s.X<704,"keyboard");
  int seeds=s.Bag.Seeds[1];SelectSlot(2);Visit(0);Check(s.Stage==1&&hero.Action==Gesture.Plant,"plant");SelectSlot(0);Visit(0);Check(s.Stage==2&&hero.Action==Gesture.Pour,"water");
  Check(s.Bag.Seeds[1]==seeds-1,"quick tool change uses one seed");UpdateGame(.4);Check(hero.Pose==19,"tilt can");Menu("pause");UpdateGame(1);Check(hero.Pose==19,"pause pour");Dismiss();

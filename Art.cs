@@ -10,7 +10,7 @@ partial class Game {
  Bitmap Read(string name){using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))using(var im=new Bitmap(stream))return new Bitmap(im);}
  void LoadArt(){
  LoadLandscape();LoadHero();LoadAnimalFrames();LoadWildlife();a[37]=Read("isle");
- Disposed+=(sender,args)=>{foreach(var item in scaled.Values)item.Dispose();};
+ Disposed+=(sender,args)=>{foreach(var item in scaled.Values)item.Dispose();ReleaseGround();};
  LoadExpansion();using(var bg=Read("land"))land=new Bitmap(bg,1440,810);
  Pave();
  int[][] boxes={
@@ -56,18 +56,17 @@ partial class Game {
  var im=Miniature(i,(int)(height*1.35));
  g.DrawImage(im,new Rectangle((int)x+(flip?w/2:-w/2),(int)y-h,flip?-w:w,h));
  }
- void Shadow(double x,double y,double width){Oval(0x22192c,x,y,width,width*.22,76);Oval(0x271725,x,y,width*.7,width*.14,65);}
  void Crop(int i){
  var p=Island.Spots[i];var b=s.Beds[i];if(b.Kind<0)return;
  if(hero.Action==Gesture.Plant&&hero.Focus==p&&hero.Time<.51)return;
  double x=p.X,y=p.Y;double k=Math.Min(1,b.Age/Book.Plants[b.Kind].Time);
  for(int j=-1;j<=1;j++){
- double X=x+30*j+Math.Sin(t*2+i+j)*1.4,Y=y+10-j*6;
+ double X=x+27*BedsView.Scale(y)*j+Math.Sin(t*2+i+j)*1.4,Y=y+9-7*Math.Abs(j);
  Shadow(X,Y,34);if(b.Kind==0||b.Kind==4)Glow(X,Y-13,39,b.Kind==0?0x88caff:0xff8424,(int)(145*k));
  Sprite(k<.32?14:CropIcon(b.Kind),X,Y,(j==0?1:.76)*(b.Water?25+44*k:17));
  }
  if(!b.Water){Oval(0x28233a,x,y-34,26,26);Sprite(15,x,y-24,20);}
- else if(b.Ripe){Label("✦",x-13,y-94+3*Math.Sin(t*3),26,24,Gold,true);}
+ else if(b.Ripe){Label("✦",x-11,y+10,22,18,0xffe39c,true,23);}
  else {Line(0x301f2c,x-19,y+19,x+19,y+19,6);Line(0xa6e7a1,x-19,y+19,x-19+38*k,y+19,4);}
  if(b.Kind==5&&s.Sun>.35&&!Expansion.Covered(s,i))Label("z Z",x-10,y-68,44,17,White,true);
  if((b.Kind==2||b.Kind==6)&&k>.3)Label("♫",x+17,y-60-16*Math.Sin(t),30,21,Gold,true);
@@ -82,9 +81,9 @@ partial class Game {
  if(s.Realm>1){RealmScene();return;}if(s.Forest){ForestScene();return;}
  g.DrawImage(land,0,0,1440,810);
  for(int j=0;j<12;j++){double q=(t*.45+j*.126)%1;Oval(0xe6feff,150+q*178+Math.Cos(j*12)*26,613+q*74+Math.Sin(j*7)*14,8,3,170);}
- Shadow(550,333,376);Sprite(0,550,350,315);
- Shadow(266,342,229);Sprite(1,266,355,199);
- Shadow(1150,349,280);Sprite(2,1150,363,232);
+ Grounded(0,550,350,315);
+ Grounded(1,266,355,199);
+ Grounded(2,1150,363,232);
  PathsAndPen();
  for(int i=0;i<8;i++)Plot(i);
  FlowerBorders();
@@ -94,7 +93,7 @@ partial class Game {
  add(515,FrontFence);QueueAnimals(add);
  add(s.Y,DrawHero);
  int[] lamps={190,557,1184};int[] ly={529,615,473};
- for(int j=0;j<3;j++){int k=j;add(ly[k],()=>{Shadow(lamps[k]-12,ly[k],50);Sprite(8,lamps[k],ly[k],104);});}
+ for(int j=0;j<3;j++){int k=j;add(ly[k],()=>{Grounded(8,lamps[k],ly[k],104);});}
  Buildings(add);
  foreach(var item in order.OrderBy(p=>p.Key))item.Value();
  double night=1-s.Sun;

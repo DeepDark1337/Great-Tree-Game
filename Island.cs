@@ -6,11 +6,9 @@ static partial class Island {
  public static Point[] Spots { get{return World.Realm>1?Atlas.Nodes[World.Realm]:World.Forest?Woods:Farm;} }
  public static Point[] Woods={new Point(245,327),new Point(778,286),new Point(439,413),new Point(705,501),new Point(936,381),new Point(989,494),new Point(535,314),new Point(1080,305),new Point(1081,563),new Point(461,568),new Point(1193,232)};
  public static string[] ForestLabels={"К арке фермы","Нева • травница","Огонь","Луна","Солнце","Собрать споры","Искра • дракон","Охра • лиса","Набрать воды","Грибная грядка","Пасека • медовая роса"};
- public static Point[] Farm=new Point[]{
- new Point(730,478),new Point(850,478),new Point(675,567),new Point(795,567),
- new Point(970,478),new Point(1090,478),new Point(915,567),new Point(1035,567),
+ public static Point[] Farm=Enumerable.Range(0,8).Select(BedsView.Anchor).Concat(new[]{
  new Point(550,345),new Point(266,350),new Point(1150,356),
- new Point(345,511),new Point(487,511)}.Concat(Expansion.Lots).ToArray();
+ new Point(345,511),new Point(487,511)}).Concat(Expansion.Lots).ToArray();
  public static string[] Names={"Дом  ·  Спать до утра","Лавка Миры","Арка Древа","Плюша","Зефир"};
  static Point[] shore={new Point(130,315),new Point(420,265),new Point(1120,257),new Point(1320,308),new Point(1310,397),new Point(1210,475),new Point(1150,551),new Point(1030,620),new Point(828,673),new Point(630,666),new Point(483,619),new Point(330,586),new Point(160,543),new Point(120,438)};
  public static bool Free(double x,double y){
@@ -30,8 +28,7 @@ static partial class Island {
  if(!inside)return false;
  if(y<350&&x>408&&x<686||y<355&&x>170&&x<363||y<360&&x>1040&&x<1260)return false;
  if(y>414&&y<518&&x>261&&x<550)return false;
- for(int i=0;i<8;i++)if(Math.Abs(y-Spots[i].Y)<24&&Math.Abs(x-Spots[i].X+(y-Spots[i].Y)*.5)<55)return false;
- return true;
+ return !BedsView.Blocks(x,y);
  }
  public static int Nearest(double x,double y){
  int hit=-1;double d=114;
@@ -49,7 +46,11 @@ static partial class Island {
  return -1;
  }
  for(int i=0;i<4;i++)if(World.Sites.Contains(i)&&Math.Abs(x-Expansion.Lots[i].X)<73&&y<=Expansion.Lots[i].Y+8&&y>=Expansion.Lots[i].Y-120)return 13+i;
- for(int i=7;i>=0;i--){var a=Spots[i];if(Math.Abs(x-a.X)<57&&y>a.Y-58&&y<a.Y+28)return i;}
+ for(int i=7;i>=0;i--)if(BedsView.Contains(i,x,y,true))return i;
+ for(int i=7;i>=0;i--){
+  var p=Farm[i];var bed=World.Beds[i];
+  if(bed.Kind>=0&&y>=p.Y-58&&y<p.Y-31&&Math.Abs(x-p.X)<45)return i;
+ }
  if(y>=410&&y<=529&&x>=258&&x<=555)return x<417?11:12;
  for(int i=8;i<11;i++){var a=Spots[i];if(Math.Abs(x-a.X)<(i==8?146:108)&&y<=a.Y+12&&y>a.Y-(i==8?260:182))return i;}
  return -1;

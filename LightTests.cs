@@ -23,7 +23,7 @@ partial class Game {
     int x=(int)(s.X*size.Width/1440),y=(int)((s.Y-52)*size.Height/810);
     Check(frame.GetPixel(x,y).A==255&&frame.GetPixel(x,y).GetBrightness()>.045,
       "night hero on map "+s.Realm+" at "+size.Width);
-    if(size.Width==1280)frame.Save(s.Forest?"woodsNight.png":"homeNight.png",System.Drawing.Imaging.ImageFormat.Png);
+    if(size.Width==1280)frame.Save(s.Realm>1?"night"+s.Realm+".png":s.Forest?"woodsNight.png":"homeNight.png",System.Drawing.Imaging.ImageFormat.Png);
    }
   }
   s.Clock=clock;ClientSize=previous;

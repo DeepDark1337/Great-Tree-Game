@@ -40,7 +40,13 @@ static partial class Island {
  }
  public static int Pick(int x,int y){
  if(World.Forest){
- for(int i=0;i<Spots.Length;i++){var p=Spots[i];if(Math.Abs(x-p.X)<(i==0?68:54)&&y>p.Y-(i==0?170:i==1?127:88)&&y<p.Y+26)return i;}return -1;
+ for(int i=0;i<Spots.Length;i++){
+  var p=Spots[i];
+  int height=i==0?170:i==1?127:World.Realm>1?112:88;
+  if(Math.Abs(x-p.X)<(i==0?68:54)&&y>p.Y-height&&y<p.Y+26)return i;
+  if(World.Realm==3&&i==2&&y>p.Y-92&&y<p.Y-44&&(x-p.X)*(World.Wind==1?1:-1)>0&&Math.Abs(x-p.X)<81)return i;
+ }
+ return -1;
  }
  for(int i=0;i<4;i++)if(World.Sites.Contains(i)&&Math.Abs(x-Expansion.Lots[i].X)<73&&y<=Expansion.Lots[i].Y+8&&y>=Expansion.Lots[i].Y-120)return 13+i;
  for(int i=7;i>=0;i--){var a=Spots[i];if(Math.Abs(x-a.X)<57&&y>a.Y-58&&y<a.Y+28)return i;}

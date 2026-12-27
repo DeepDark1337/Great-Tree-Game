@@ -7,14 +7,17 @@ partial class Game {
  // Bake a muted undergrowth palette into the scenery once. Sprites and interface
  // keep their own ink colours, and the time of day affects the whole clearing.
  Bitmap Woodland(Bitmap source){
-  var result=new Bitmap(1440,810,PixelFormat.Format32bppPArgb);
-  using(var dc=Graphics.FromImage(result))using(var attr=new ImageAttributes()){
-   var grade=new ColorMatrix(new[]{
+  return ToneScene(source,new ColorMatrix(new[]{
     new[]{.65f,.077f,.075f,0,0},
     new[]{.196f,.795f,.19f,0,0},
     new[]{.04f,.04f,.667f,0,0},
     new[]{0f,0f,0f,1f,0f},
-    new[]{.04f,.055f,.077f,0,1f}});
+    new[]{.04f,.055f,.077f,0,1f}}));
+ }
+ Bitmap ToneScene(Bitmap source,ColorMatrix grade){
+  var result=new Bitmap(1440,810,PixelFormat.Format32bppPArgb);
+  using(var dc=Graphics.FromImage(result))using(var attr=new ImageAttributes()){
+
    attr.SetColorMatrix(grade);
    dc.InterpolationMode=InterpolationMode.HighQualityBicubic;
    dc.DrawImage(source,new Rectangle(0,0,1440,810),0,0,source.Width,source.Height,GraphicsUnit.Pixel,attr);
@@ -58,7 +61,7 @@ partial class Game {
   43,43,42,38,26,26,45,24};
  void TrailLight(int pose){
   double power=1-s.Sun;
-  if(s.Realm>1||power<.02)return;
+  if(power<.02)return;
   int side=hero.Mirror?-1:1;
   double swing=hero.Walking?Math.Sin(hero.Distance*Math.PI/63)*2:0;
   int x=(int)(s.X+side*(hipX[pose]+swing)),y=(int)(s.Y-hero.Lift-hipY[pose]);

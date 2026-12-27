@@ -195,6 +195,10 @@ route 10 True
 routes 2 True
 travel 2 True
 target centers and sizes 2 True
+night hero on map 2 at 1280 True
+night hero on map 2 at 960 True
+night hero on map 2 at 1600 True
+night hero on map 2 at 1920 True
 route 4 True
 owl True
 route 1 True
@@ -202,6 +206,7 @@ route 1 True
 route 2 True
 route 3 True
 route 3 True
+unobstructed Winter True
 route 3 True
 thaw True
 route 4 True
@@ -211,10 +216,17 @@ route 10 True
 routes 3 True
 travel 3 True
 target centers and sizes 3 True
+night hero on map 3 at 1280 True
+night hero on map 3 at 960 True
+night hero on map 3 at 1600 True
+night hero on map 3 at 1920 True
+windsock tip 0 True
 bridge edges True
 route 1 True
 route 2 True
 east mail True
+windsock tip 1 True
+unobstructed Sky True
 route 3 True
 letter True
 route 2 True
@@ -227,9 +239,15 @@ route 10 True
 routes 4 True
 travel 4 True
 target centers and sizes 4 True
+night hero on map 4 at 1280 True
+night hero on map 4 at 960 True
+night hero on map 4 at 1600 True
+night hero on map 4 at 1920 True
+lamp caps True
 route 1 True
 route 3 True
 village lights True
+unobstructed Fairies True
 route 4 True
 fruit required True
 route 0 True
@@ -251,6 +269,10 @@ route 10 True
 routes 4 True
 travel 4 True
 target centers and sizes 4 True
+night hero on map 4 at 1280 True
+night hero on map 4 at 960 True
+night hero on map 4 at 1600 True
+night hero on map 4 at 1920 True
 route 4 True
 ending True
 route 0 True
@@ -258,8 +280,15 @@ route 10 True
 routes 5 True
 travel 5 True
 target centers and sizes 5 True
+night hero on map 5 at 1280 True
+night hero on map 5 at 960 True
+night hero on map 5 at 1600 True
+night hero on map 5 at 1920 True
 route 1 True
 decor True
+route 1 True
+route 1 True
+amber restored True
 route 4 True
 route 4 True
 route 4 True
@@ -275,8 +304,13 @@ route 10 True
 routes 5 True
 travel 5 True
 target centers and sizes 5 True
+night hero on map 5 at 1280 True
+night hero on map 5 at 960 True
+night hero on map 5 at 1600 True
+night hero on map 5 at 1920 True
 route 2 True
 festival True
+unobstructed Lanterns True
 reload keeper True
 route 0 True
 dormant day True

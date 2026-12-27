@@ -87,10 +87,14 @@ partial class Game {
    Animal(3,pose,x+31-62*u,y,walk?2*Math.Abs(Math.Sin(time*12)):0,part<3.8);
   }
  }
- void FestivalAnimals(){
-  double p=animalClock%3.8;
-  Animal(0,AnimalMotion.Wash(p),475,453,0,false,.9);
-  for(int id=1;id<=2;id++)Animal(id,AnimalMotion.Beat(id,animalClock),475+82*id,453,16+6*Math.Sin(animalClock*4+id),false,.9);
-  Animal(3,AnimalMotion.Sniff(p),721,453,0,true,.9);
+ static readonly Point[] guests={new Point(449,497),new Point(540,480),
+  new Point(909,399),new Point(806,501),new Point(999,475),new Point(490,365),new Point(863,330)};
+ bool FestivalLive(){return s.Realm==5&&s.Festival==(int)(s.Clock/24);}
+ void FestivalGuest(int id,int x,int y){
+  double phase=animalClock%3.8;
+  if(id==0)Animal(0,AnimalMotion.Wash(phase),x,y,0,false,.9);
+  else if(id<3)Animal(id,AnimalMotion.Beat(id,animalClock),x,y,16+6*Math.Sin(animalClock*4+id),true,.9);
+  else if(id==3)Animal(3,AnimalMotion.Sniff(phase),x,y,0,true,.9);
+  else Sprite(26+id,x,y+Math.Sin(t*2+id)*7,74,id==5);
  }
 }

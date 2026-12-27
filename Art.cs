@@ -6,7 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Collections.Generic;
 partial class Game {
- Graphics g;Bitmap land;Bitmap[] a=new Bitmap[52];Bitmap portrait;
+ Graphics g;Bitmap land;Bitmap[] a=new Bitmap[61];Bitmap portrait;
  Bitmap Read(string name){using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))using(var im=new Bitmap(stream))return new Bitmap(im);}
  void LoadArt(){
  LoadLandscape();LoadHero();LoadAnimalFrames();LoadWildlife();a[37]=Read("isle");

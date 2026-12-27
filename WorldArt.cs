@@ -5,7 +5,8 @@ using System.Drawing.Imaging;
 partial class Game{
  Bitmap[] worlds=new Bitmap[6];
  void LoadRealms(){
- for(int k=2;k<=5;k++)using(var src=Read(new[]{"","","winter","sky","town","festival"}[k]))worlds[k]=new Bitmap(src,1440,810);
+ LoadRealmDetails();
+ for(int k=2;k<=5;k++)using(var src=Read(new[]{"","","winter","sky","town","festival"}[k]))worlds[k]=RealmPalette(src,k);
  a[36]=Read("tree");
  using(var src=Read("relics")){
  float f=src.Width/540f;
@@ -27,78 +28,75 @@ partial class Game{
  }
  if(s.Reward&&!s.Root){var p=Island.Spots[s.Bottle?9:8];Glow(p.X,p.Y-13,42,0xffebb2,72);}
  }
- void Decorate(){
- int c=new[]{Gold,0x9bffef,0xff9bcc}[s.Garlands];
- for(int j=0;j<14;j++){double x=255+j*66,y=198+Math.Sin(Math.PI*j/13)*83;
- if(j!=0)Line(0x45323e,x-66,198+Math.Sin(Math.PI*(j-1)/13)*83,x,y,2);
- Glow(x,y+9,30,c,145);Oval(c,x,y+9,13,19);Oval(White,x,y+9,6,12,187);}
+ void RealmGarden(int r){
+  if(r==2&&s.Thaw){
+   for(int j=0;j<7;j++)Sprite(33,387+j*105,562+Math.Cos(j*16)*21,31+j%3*8);
+  }
+  if(r==3&&s.Air){
+   for(int j=0;j<6;j++)Sprite(34,562+j*52,472+Math.Sin(j*21)*16,29+j%3*8);
+   Fly(0,420,244,145,30,58,1.2);
+  }
+  if(r==4){
+   if(s.Glow){
+    Sprite(35,401,501,47);Sprite(35,433,520,36,true);
+    Sprite(35,668,564,39);Sprite(35,755,575,51,true);
+    Sprite(35,1009,511,46,true);Sprite(35,1038,498,34);
+   }
+   if(s.Keeper){Glow(720,232,237,Mint,89);Sprite(36,720,372,512);Fly(2,740,240,150,38,33,1.3);}
+  }
+  if(FestivalLive())Fly(1,582,201,81,31,34,2.4);
+ }
+ void Landmark(int r,int i,int x,int y){
+  if(r==2&&i>0&&i<4){Hearth(i,x,y);return;}
+  if(r==5&&i==4)return;
+  Shadow(x,y,r==4&&i<4&&i!=0?42:76);
+  if(i==0){Sprite(2,x,y,r==3?109:143);return;}
+  switch(r){
+   case 2:Sprite(30,x,y+Math.Sin(t)*3,91);break;
+   case 3:
+    if(i==2)HighWind(x,y);
+    else if(i==4)Sprite(31,x,y-7+Math.Sin(t*2)*8,82);
+    else Sprite(i==1?Postbox:Bell,x,y,i==1?81:98);
+    break;
+   case 4:
+    if(i==4)Sprite(32,x,y+Math.Sin(t*3)*7,100);
+    else Sprite((s.Lights&(1<<(i-1)))!=0?Alight:Unlit,x,y,104);
+    break;
+   case 5:Sprite(i==1?29:i==2?17:23,x,y,i==2?72:112);break;
+  }
+ }
+ void RealmHints(int r){
+  for(int i=0;i<5;i++){
+   var p=Island.Spots[i];
+   bool focus=hover==i||target==i;
+   if(r==2&&i>=1&&i<=3&&!s.Thaw){
+    int v=s.Fires[i-1],need=Atlas.Heat[i-1];
+    NamePlate(new string('✦',need)+"   "+v,p.X,p.Y-133,v==need?Mint:Gold);
+   }
+   if(r==3&&i==2&&(focus||!s.Air)){
+    NamePlate(s.Wind==0?"← Запад":"Восток →",p.X,p.Y+4);continue;
+   }
+   if(focus||r==3&&!s.Air&&Island.Dist(s.X,s.Y,p)>112&&(s.Mail==0&&i==1||s.Mail==1&&s.Wind==1&&i==3||s.Mail==2&&s.Wind==0&&i==1)
+     ||r==5&&i==2&&s.Festival!=(int)(s.Clock/24))
+    NamePlate(Atlas.Labels[r][i],p.X,p.Y+9);
+  }
  }
  void RealmScene(){
- int r=s.Realm;g.DrawImage(worlds[r],0,0,1440,810);
- if(r==2){
- for(int id=1;id<=3;id++){
- var site=Island.Spots[id];int px=site.X,py=site.Y;
- int dest=id==1?293:id==2?844:1213,dy=id==1?522:id==2?252:403;
- bool ready=s.Fires[id-1]==Atlas.Heat[id-1];
- Line(0x413344,px,py,dest,dy,13);Line(0x976149,px,py-2,dest,dy-2,9);
- Line(ready?0xffc369:0xb7c8d9,px,py-4,dest,dy-4,3);
- for(int m=0;m<6;m++){double v=(m*.17+t*.22)%1;double xx=px+(dest-px)*v,yy=py+(dy-py)*v;
- if(ready)Glow(xx,yy,18,Gold,173);}
- Shadow(px,py+9,172);
- for(int m=-4;m<=4;m++){int len=68-m*m*2;Line(0x332a37,px-len,py+6*m,px+len,py+6*m,9);
- Line(m%2==0?0x9d6045:0xb77e58,px-len,py+6*m-1,px+len,py+6*m-1,5);}
- for(int side=-1;side<=1;side+=2){Line(0x4d3538,px+side*53,py+13,px+side*53,py-8,12);Oval(White,px+side*53,py-9,17,8);}
- }
- for(int k=0;k<20;k++)Oval(White,(k*79+Math.Sin(t+k)*27)%1440,(k*37+t*(19+k%24))%690,2+k%3,2+k%3,118);
- if(s.Thaw)for(int j=0;j<7;j++){double v=(j*.173+t*.29)%1;Glow(468+j*83+Math.Sin(t+j)*38,511-212*v,44,0xdaf9ff,(int)(103*(1-v)));Sprite(33,387+j*105,558+Math.Cos(j*16)*21,22+j%31);}
- }
- if(r==3){
- for(int j=0;j<6;j++){double x=(1720+j*289+((s.Wind==0?-1:1)*t*66)%1650)%1650-144,y=188+(j*73)%429;
- Line(White,x,y,x+45,y-4,3,105);}
- for(int i=0;i<2;i++){int x=i==0?412:991;
- Label(s.Wind==1?"→  →":"←  ←",x-75,315,150,36,White,true);}
- if(s.Air)for(int j=0;j<6;j++)Sprite(34,562+j*52,472+Math.Sin(j*21)*16,21+j%21);
- }
- if(r==4){
- for(int j=0;j<3;j++)if((s.Lights&(1<<j))!=0){
- int x=new[]{160,735,1283}[j];Glow(x,295,153,0xffac45,156);Glow(x,295,38,Gold,216);}
- if(s.Glow)for(int j=0;j<12;j++)Sprite(35,346+(j/3)*221+(j%3)*29,538+Math.Sin(j*1.72)*19,39+j%14);
- if(s.Keeper){Glow(720,232,237,Mint,128);Sprite(36,720,372,512);
- Fly(2,740,240,150,38,33,1.3);}
- }
- if(r==5){Decorate();
- if(s.Festival==(int)(s.Clock/24)){
- Fly(1,582,201,81,31,34,2.4);
- FestivalAnimals();
- for(int j=4;j<7;j++)Sprite(26+j,475+82*j,453+Math.Sin(t*3+j)*14,69);}
- }
- bool hero=false;
- foreach(int i in Enumerable.Range(0,5).OrderBy(i=>Island.Spots[i].Y)){
- var p=Island.Spots[i];int x=p.X,y=p.Y;
- if(!hero&&s.Y<y){DrawHero();hero=true;}
- Shadow(x,y,76);
- if(i==0){Sprite(2,x,y,r==3?109:143);Glow(x,y-54,66,0xb393ff,178);}
- else if(r==2){
- if(i==4)Sprite(30,x,y+Math.Sin(t)*3,91);
- else{int v=s.Fires[i-1];Sprite(27,x,y,103);
- Glow(x,y-36,29+v*21,0xff8728,50+v*57);
- NamePlate(new string('✦',Atlas.Heat[i-1])+"   "+v,x,y-137,v==Atlas.Heat[i-1]?Mint:Gold);}
- }
- else if(r==3){
- Sprite(i==1?19:i==2?28:i==3?29:31,x,y+(i==4?Math.Sin(t*2)*8:0),i==4?71:97);
- if(i==3)NamePlate("Колокол",x,y+5);if(i==2)NamePlate(s.Wind==0?"← Запад":"Восток →",x,y+2);
- }
- else if(r==4){
- if(i==4){Sprite(32,x,y+Math.Sin(t*3)*7,100);Glow(x,y-46,80,Mint,85);}
- else{bool lit=(s.Lights&(1<<(i-1)))!=0;Sprite(29,x,y,114);if(lit)Glow(x-14,y-73,102,Gold,235);else Oval(0x342b48,x-14,y-73,51,48,198);}
- }else{
- if(i==4){Glow(x,y-15,24,Gold,144);Oval(Gold,x,y-15,7,7);}
- else Sprite(i==1?29:i==2?17:23,x,y,i==2?72:112);
- }
- if(i==0||hover==i||r==3&&i==1||r==5&&i==2||i==4&&r!=5)NamePlate(i==0?"Домой":Atlas.Labels[r][i],x,y+9);
- }
- if(!hero)DrawHero();
- if(r==3&&s.Air)Fly(0,420,244,145,30,58,1.2);
- if(path.Count>0){var p=path.Last();Oval(Gold,p.X,p.Y,22,11);}
+  int r=s.Realm;double night=1-s.Sun;
+  g.DrawImage(worlds[r],0,0,1440,810);
+  RealmGarden(r);
+  bool drawn=false;
+  int count=FestivalLive()?5+guests.Length:5;
+  foreach(int i in Enumerable.Range(0,count).OrderBy(k=>k<5?Island.Spots[k].Y:guests[k-5].Y)){
+   var p=i<5?Island.Spots[i]:guests[i-5];
+   if(!drawn&&s.Y<p.Y){DrawHero();drawn=true;}
+   if(i<5)Landmark(r,i,p.X,p.Y);
+   else FestivalGuest(i-5,p.X,p.Y);
+  }
+  if(!drawn)DrawHero();
+  Dusk(night*(r==5?.78:.93));
+  RealmLights(r,night);
+  RealmHints(r);
+  if(path.Count>0){var p=path.Last();Oval(Gold,p.X,p.Y,22,11);}
  }
 }

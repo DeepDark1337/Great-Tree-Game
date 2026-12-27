@@ -21,6 +21,7 @@ partial class Game {
  attr.SetColorMatrix(matrix);
  gr.DrawImage(sheet,new Rectangle(0,0,w,h),(int)(r[0]*f),(int)(r[1]*f),w,h,GraphicsUnit.Pixel,attr);}
  }
+ LiftMidtones(a[23],21); // Neva at the apothecary
  }}
  void Travel(bool enter){
  hero.Stop();Menu("");s.Forest=enter;s.Realm=enter?1:0;s.X=enter?391:1010;s.Y=enter?371:401;
@@ -70,6 +71,21 @@ partial class Game {
   return s.Song||(i==3&&s.Sequence>0)||(i==4&&s.Sequence>1);
  }
  static readonly int[] gillLight={0xf0ac7e,0xb4d4ed,0xf4d996};
+ // Restore a little detail under the window glare. Fade out this pass when
+ // the traveller is close enough to illuminate (or stand in front of) Neva.
+ void NevaAtDusk(double night,int height){
+  Point p=Island.Woods[1];
+  double clearance=Math.Max(Math.Abs(s.X-p.X)-106,Math.Abs(s.Y-p.Y)-136);
+  float opacity=(float)(.24*night*Math.Min(1,clearance/54));
+  if(opacity<=0)return;
+  var image=Miniature(23,(int)(height*1.35));
+  int w=height*a[23].Width/a[23].Height;
+  using(var attr=new ImageAttributes()){
+   attr.SetColorMatrix(new ColorMatrix{Matrix33=opacity});
+   g.DrawImage(image,new Rectangle(p.X-w/2,p.Y-height,w,height),
+    0,0,image.Width,image.Height,GraphicsUnit.Pixel,attr);
+  }
+ }
  void ForestScene(){
   double night=1-s.Sun;
   g.DrawImage(forest,0,0,1440,810);
@@ -93,6 +109,7 @@ partial class Game {
    foreach(var p in new[]{new Point(795,45),new Point(329,107),new Point(76,190),new Point(804,195)})
     Glow(p.X,p.Y,92,0xffbb60,(int)(night*103));
    Glow(814,183,43,0xffbf6a,(int)(night*76));
+   NevaAtDusk(night,h[1]);
   }
   ForestVisitors();
   for(int i=1;i<=7;i++){

@@ -11,6 +11,29 @@ partial class Game {
   197,579,956,1340,198,582,956,1340,219,570,910,1260,194,576,932,1282};
  static readonly int[] bootY={459,459,459,459,964,964,964,964,
   483,483,483,483,999,999,999,999,441,441,440,440,953,953,955,957};
+ // Lift the midtones once when loading. Fully transparent edges, ink and white
+ // highlights stay intact, and drawing a frame needs no extra lighting pass.
+ static void LiftMidtones(Bitmap frame,int peak){
+  var area=new Rectangle(0,0,frame.Width,frame.Height);
+  var data=frame.LockBits(area,ImageLockMode.ReadWrite,PixelFormat.Format32bppArgb);
+  try{
+   var lut=new byte[256];
+   for(int i=0;i<256;i++){
+    double x=i/255.0;
+    lut[i]=(byte)Math.Round(i+peak*16*x*x*(1-x)*(1-x));
+   }
+   var row=new byte[frame.Width*4];
+   for(int y=0;y<frame.Height;y++){
+    var start=IntPtr.Add(data.Scan0,y*data.Stride);
+    System.Runtime.InteropServices.Marshal.Copy(start,row,0,row.Length);
+    for(int k=0;k<row.Length;k+=4){
+     if(row[k+3]==0)continue;
+     row[k]=lut[row[k]];row[k+1]=lut[row[k+1]];row[k+2]=lut[row[k+2]];
+    }
+    System.Runtime.InteropServices.Marshal.Copy(row,0,start,row.Length);
+   }
+  }finally{frame.UnlockBits(data);}
+ }
  void LoadHero(){
   string[] names={"stride","direction","tools"};
   for(int sheet=0;sheet<3;sheet++)using(var source=Read(names[sheet])){
@@ -25,6 +48,7 @@ partial class Game {
      var dest=new RectangleF(128+(x-bootX[i])*scale,238+(y-bootY[i])*scale,384*scale,h*scale);
      dc.DrawImage(source,dest,new RectangleF(x,y,384,h),GraphicsUnit.Pixel);
     }
+    LiftMidtones(tile,17);
    }
   }
   Disposed+=(sender,args)=>{foreach(var frame in heroFrames)frame.Dispose();};

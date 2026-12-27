@@ -55,11 +55,8 @@ partial class Game {
  void Animal(int id,int pose,double x,double y,double lift,bool left,double scale=1){
   float size=(float)(scale*(id==0?.56:id==1?.645:id==2?.61:.655));
   Shadow(x,y,(id==0?52:68)*scale*(1-Math.Min(.34,lift*.008)));
-  var state=g.Save();
-  g.TranslateTransform((float)x,(float)(y-lift));
-  g.ScaleTransform(left?-size:size,size);
-  g.DrawImage(animalFrames[id,pose],-112,-152,224,176);
-  g.Restore(state);
+  Stamp(400+id*8+pose,animalFrames[id,pose],(float)x+(left?112:-112)*size,
+   (float)(y-lift)-152*size,(left?-224:224)*size,176*size);
  }
  void QueueAnimals(Action<double,Action> add){
   foreach(var current in motion){

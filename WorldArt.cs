@@ -83,7 +83,7 @@ partial class Game{
  }
  void RealmScene(){
   int r=s.Realm;double night=1-s.Sun;
-  g.DrawImage(worlds[r],0,0,1440,810);
+  BackgroundLayer();
   RealmGarden(r);
   bool drawn=false;
   int count=FestivalLive()?5+guests.Length:5;

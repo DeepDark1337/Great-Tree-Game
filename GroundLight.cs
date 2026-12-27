@@ -19,7 +19,7 @@ partial class Game {
  }
  void Shadow(double x,double y,double width){
   float w=(float)width*1.35f,h=w*.34f;
-  g.DrawImage(contact,(float)x-w/2,(float)y-h*.56f,w,h);
+  Stamp(300,contact,(float)x-w/2,(float)y-h*.56f,w,h);
  }
  // Trace only the lowest opaque edge of each column. One short soft band
  // hugs the sill, a second broader band falls off across the ground.
@@ -60,7 +60,7 @@ partial class Game {
   }
   float sx=(float)w/(mask.Width-2*ShadowPad),sy=h/144f;
   float mw=mask.Width*sx,mh=mask.Height*sy;
-  g.DrawImage(mask,x+(flip?.5f:-.5f)*mw,y+ShadowPad*sy-mh,flip?-mw:mw,mh);
+  Stamp(200+id,mask,x+(flip?.5f:-.5f)*mw,y+ShadowPad*sy-mh,flip?-mw:mw,mh);
  }
  void Grounded(int id,int x,int y,int h){
   Ground(id,x,y,h*a[id].Width/a[id].Height,h);

@@ -1,0 +1,48 @@
+Осколки Великого Древа · 0.3.8
+
+Замер игрового цикла (--test --timing). После 18 кадров прогрева собраны 180 интервалов на каждый режим. Героиня перемещается на застроенной ферме, присутствуют четыре питомца и восемь политых грядок. В первой колонке ширина окна 16:9. p95 — время, в которое уложились 95% интервалов.
+Это счётчик самой игры в тестовом окне. Частота вывода на монитор, долгая сессия, загрузка карт и разрешения выше 1080p в замер не входят.
+
+1280 day 60.0 fps, p95 interval 18.19 ms, frames >33.4ms 0/180
+1280 night 60.0 fps, p95 interval 17.73 ms, frames >33.4ms 0/180
+1920 day 60.0 fps, p95 interval 19.01 ms, frames >33.4ms 0/180
+1920 night 60.0 fps, p95 interval 18.53 ms, frames >33.4ms 0/180
+1920 sunset 60.0 fps, p95 interval 19.43 ms, frames >33.4ms 0/180
+PASS
+
+Время одного кадра без ожидания таймера в мс (--test --bench). На сцену 4 кадра прогрева и 30 замеров. Симуляция использует шаг 1/60 с. До оптимизации использован код 0.3.7 с добавленными замерами и буферизацией WinForms. В 0.3.8 замеряется вывод собственного буфера кадра. Обе версии тестировались в фоновом окне.
+sim — обновление игры, scene — мир (включает base и dusk), base — основа фермы, dusk — ночной свет, hud — интерфейс, present — вывод и прочие расходы.
+
+0.3.7
+1280 FarmDay 79.27ms p95=91.08 sim=0.035 scene=73.23 base=40.64 dusk=0.00 hud=4.09 present=1.91
+1280 FarmNight 86.10ms p95=100.14 sim=0.009 scene=80.21 base=41.38 dusk=4.31 hud=4.11 present=1.77
+1280 Forest 36.43ms p95=37.31 sim=0.007 scene=30.89 base=0.00 dusk=4.11 hud=3.72 present=1.82
+1280 Snow 32.18ms p95=33.46 sim=0.008 scene=26.78 base=0.00 dusk=4.12 hud=3.62 present=1.77
+1280 Sky 26.26ms p95=26.77 sim=0.007 scene=20.56 base=0.00 dusk=4.18 hud=3.84 present=1.86
+1280 Fairies 28.14ms p95=29.52 sim=0.009 scene=22.11 base=0.00 dusk=4.21 hud=4.07 present=1.95
+1280 Festival 36.09ms p95=37.96 sim=0.007 scene=30.59 base=0.00 dusk=4.10 hud=3.71 present=1.79
+1920 FarmDay 277.75ms p95=285.96 sim=0.012 scene=266.88 base=199.69 dusk=0.00 hud=7.06 present=3.80
+1920 FarmNight 292.82ms p95=314.63 sim=0.023 scene=281.91 base=202.12 dusk=9.04 hud=7.08 present=3.82
+1920 Forest 189.37ms p95=194.47 sim=0.008 scene=178.71 base=0.00 dusk=9.07 hud=6.88 present=3.76
+1920 Snow 180.57ms p95=183.57 sim=0.009 scene=170.04 base=0.00 dusk=9.09 hud=6.77 present=3.74
+1920 Sky 166.70ms p95=173.78 sim=0.007 scene=156.13 base=0.00 dusk=9.12 hud=6.86 present=3.71
+1920 Fairies 169.98ms p95=178.80 sim=0.008 scene=159.21 base=0.00 dusk=9.07 hud=6.93 present=3.84
+1920 Festival 191.51ms p95=210.07 sim=0.009 scene=180.52 base=0.00 dusk=9.24 hud=6.91 present=4.07
+PASS
+
+0.3.8
+1280 FarmDay 5.86ms p95=7.29 sim=0.038 scene=4.85 base=1.13 dusk=0.00 hud=0.87 present=0.10
+1280 FarmNight 5.47ms p95=6.51 sim=0.008 scene=4.58 base=0.86 dusk=0.81 hud=0.80 present=0.08
+1280 Forest 4.28ms p95=5.17 sim=0.005 scene=3.48 base=0.00 dusk=0.83 hud=0.71 present=0.08
+1280 Snow 3.20ms p95=3.56 sim=0.006 scene=2.40 base=0.00 dusk=0.79 hud=0.71 present=0.08
+1280 Sky 2.67ms p95=3.67 sim=0.005 scene=1.87 base=0.00 dusk=0.78 hud=0.72 present=0.08
+1280 Fairies 2.46ms p95=2.84 sim=0.007 scene=1.65 base=0.00 dusk=0.74 hud=0.72 present=0.08
+1280 Festival 3.52ms p95=4.58 sim=0.005 scene=2.71 base=0.00 dusk=0.78 hud=0.72 present=0.08
+1920 FarmDay 10.03ms p95=15.13 sim=0.009 scene=8.53 base=1.73 dusk=0.00 hud=1.42 present=0.07
+1920 FarmNight 10.07ms p95=12.03 sim=0.021 scene=8.51 base=1.77 dusk=1.55 hud=1.46 present=0.09
+1920 Forest 8.79ms p95=10.85 sim=0.005 scene=7.24 base=0.00 dusk=1.69 hud=1.45 present=0.09
+1920 Snow 7.41ms p95=8.78 sim=0.008 scene=5.73 base=0.00 dusk=1.84 hud=1.58 present=0.10
+1920 Sky 6.21ms p95=7.67 sim=0.008 scene=4.57 base=0.00 dusk=1.62 hud=1.53 present=0.10
+1920 Fairies 5.79ms p95=8.14 sim=0.009 scene=4.05 base=0.00 dusk=1.61 hud=1.63 present=0.10
+1920 Festival 6.80ms p95=8.69 sim=0.006 scene=5.36 base=0.00 dusk=1.50 hud=1.35 present=0.08
+PASS

@@ -31,16 +31,16 @@ partial class Game {
  }
  void Detail(int id,int x,int y,int w,int h,bool flip=false){
   if(id==FenceIvy||id==FenceDaisy||id==Trough)Ground(id,x,y,w,h,flip);
-  g.DrawImage(Miniature(id,h*2),new Rectangle(x+(flip?w/2:-w/2),y-h,flip?-w:w,h));
+  Stamp(100+id,Miniature(id,h*2),x+(flip?w/2:-w/2),y-h,flip?-w:w,h);
  }
- void Plot(int i){
+ void Plot(int i,bool wet){
   var p=Island.Spots[i];
   int x=p.X,y=p.Y;
-  g.DrawImage(plots[i,s.Beds[i].Water?1:0],x-FrameW/2,y-FrameH/2,FrameW,FrameH);
-  if(hover==i){
+  Stamp(500+i+(wet?8:0),plots[i,wet?1:0],x-FrameW/2,y-FrameH/2,FrameW,FrameH);
+ }
+ void HighlightPlot(int i){
    using(var pen=new Pen(RGB(0xffe6aa,220),2.5f){LineJoin=LineJoin.Round})
     g.DrawPolygon(pen,rims[i]);
-  }
  }
  void Pave(){
   using(var dc=Graphics.FromImage(land))

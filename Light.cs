@@ -27,32 +27,9 @@ partial class Game {
  // The night veil fades around the traveller. Drawing it on the sorted scene keeps
  // the hero behind lamps, plants and fences even at night.
  void Dusk(double darkness){
-  int alpha=(int)(darkness*123);
-  if(alpha<1)return;
-  // Snap all edges to device pixels. A subpixel clip boundary leaves a bright
-  // seam in the dark overlay at fractional window scales.
-  var pts=new[]{new PointF((float)s.X,(float)s.Y-56),new PointF(0,0),new PointF(153,0)};
-  g.TransformPoints(CoordinateSpace.Device,CoordinateSpace.World,pts);
-  int cx=(int)pts[0].X,cy=(int)pts[0].Y,r=(int)(pts[2].X-pts[1].X);
-  var area=new Rectangle(cx-r,cy-r,r*2,r*2);
-  var save=g.Save();
-  g.ResetTransform();g.SmoothingMode=SmoothingMode.None;
-  g.ExcludeClip(area);
-  using(var brush=new SolidBrush(RGB(0x111538,alpha)))g.FillRectangle(brush,0,0,ClientSize.Width,ClientSize.Height);
-  g.Restore(save);
-  save=g.Save();g.ResetTransform();g.SmoothingMode=SmoothingMode.None;
-  using(var path=new GraphicsPath()){
-   path.AddRectangle(area);
-   using(var fade=new PathGradientBrush(path)){
-    fade.CenterPoint=new PointF(cx,cy);
-    fade.InterpolationColors=new ColorBlend{
-     Positions=new[]{0f,.14f,.37f,.69f,1f},
-     Colors=new[]{RGB(0x111538,alpha),RGB(0x111538,alpha),RGB(0x111538,(int)(alpha*.79)),
-                  RGB(0x111538,(int)(alpha*.19)),RGB(0x111538,(int)(alpha*.12))}};
-    g.FillRectangle(fade,area);
-   }
-  }
-  g.Restore(save);
+  long begin=measuring?System.Diagnostics.Stopwatch.GetTimestamp():0;
+  NightShade(darkness);
+  if(measuring)lightTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-begin;
  }
  // The lamp clips to the leather bag, so both hands stay free for tools.
  static readonly int[] hipX={-14,-14,-15,-15,-16,-15,-16,-15,14,14,14,14,

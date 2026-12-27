@@ -6,17 +6,18 @@ using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 partial class Game:Form {
- Save s;Timer timer=new Timer();Stopwatch watch=Stopwatch.StartNew();
+ Save s;Stopwatch watch=Stopwatch.StartNew();
  double t,last,auto,ttl;int target=-1,hover=-1,bind=-1,approach=-1;
  string page="",note="";
  HashSet<Keys> down=new HashSet<Keys>();Queue<Point> path=new Queue<Point>();
  static Size[] sizes={new Size(1280,720),new Size(960,540),new Size(1600,900),new Size(1920,1080)};
  float ScaleGame{get{return Math.Min(ClientSize.Width/1440f,ClientSize.Height/810f);}}
  public Game(Save state){
- s=state;Island.World=s;BedsView.RestorePosition(s);Text="Осколки Великого Древа   •   Ласточкина высота";DoubleBuffered=true;BackColor=Color.Black;StartPosition=FormStartPosition.CenterScreen;MinimumSize=new Size(800,490);
+ s=state;Island.World=s;BedsView.RestorePosition(s);Text="Осколки Великого Древа   •   Ласточкина высота";SetStyle(ControlStyles.Opaque|ControlStyles.AllPaintingInWmPaint,true);BackColor=Color.Black;StartPosition=FormStartPosition.CenterScreen;MinimumSize=new Size(800,490);
+ Disposed+=(sender,args)=>DropCanvas();
  LoadArt();ApplySize();page=s.Intro?"intro":"";
- timer.Interval=16;timer.Tick+=(a,b)=>{double n=watch.Elapsed.TotalSeconds;double dt=Math.Min(.1,n-last);last=n;UpdateGame(dt);Invalidate();};
- Shown+=(a,b)=>timer.Start();
+ Shown+=(a,b)=>{if(!Environment.GetCommandLineArgs().Contains("--test"))StartFrames();};
+ Disposed+=(a,b)=>StopFrames();
  Deactivate+=(a,b)=>{down.Clear();if(page=="")Menu("pause");};
  FormClosing+=(a,b)=>{if(!SaveNow()&&MessageBox.Show("Не удалось записать прогресс. Всё равно выйти?","Сохранение",MessageBoxButtons.YesNo)!=DialogResult.Yes)b.Cancel=true;};
  }
@@ -28,7 +29,7 @@ partial class Game:Form {
  bool SaveNow(){try{Storage.Write(s);auto=0;return true;}catch(Exception ex){Say("Ошибка сохранения • "+ex.Message);return false;}}
  void Say(string msg){note=msg;ttl=3.2;}
  void CancelRoute(){path.Clear();target=-1;approach=-1;}
- new void Menu(string p){placing=-1;page=p;buttons.Clear();if(page!="")ttl=0;timer.Interval=p==""?16:75;bind=-1;CancelRoute();down.Clear();hover=-1;}
+ new void Menu(string p){placing=-1;page=p;buttons.Clear();if(page!="")ttl=0;nextFrame=watch.Elapsed.TotalSeconds;ResetFps();bind=-1;CancelRoute();down.Clear();hover=-1;}
  void Dismiss(){if(page=="intro"){s.Intro=false;SaveNow();}Menu("");}
  bool Held(int i,Keys k){return down.Contains((Keys)s.Bind[i])||down.Contains(k);}
  void UpdateGame(double dt){
@@ -113,6 +114,7 @@ partial class Game:Form {
  var k=e.KeyCode;if(!down.Add(k))return;
  if(bind>=0){if(k==Keys.Escape)bind=-1;else if(k>=Keys.A&&k<=Keys.Z&&!new[]{Keys.M,Keys.I,Keys.J,Keys.O,Keys.B,Keys.R}.Contains(k)&&!s.Bind.Contains((int)k)){s.Bind[bind]=(int)k;bind=-1;}return;}
  if(placing>=0){if(k==Keys.Escape)placing=-1;return;}
+ if(k==Keys.F3){showFps=!showFps;return;}
  if(k==Keys.F11){s.Full=!s.Full;ApplySize();return;}
  if(k==Keys.Escape){if(page=="")Menu("pause");else Dismiss();return;}
  if((k==Keys.B||k==Keys.R)&&page!="intro"){string dest=k==Keys.R?"rare":"build";if(k==Keys.B&&s.Forest){Say("Строить можно только на ферме");return;}Menu(page==dest?"":dest);return;}

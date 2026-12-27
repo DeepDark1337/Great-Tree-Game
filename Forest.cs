@@ -88,8 +88,7 @@ partial class Game {
  }
  void ForestScene(){
   double night=1-s.Sun;
-  g.DrawImage(forest,0,0,1440,810);
-  using(var shade=new SolidBrush(RGB(0x20273d,s.Song?12:37)))g.FillRectangle(shade,0,0,1440,810);
+  BackgroundLayer();
   ForestGarden();
   for(int j=0;j<7;j++){double x=1242+Math.Sin(j*17)*17,y=409+(j*43+t*140)%106;Line(0xc9dfe8,x,y,x-4,y+14,2,46);}
   int[] h={186,132,78,79,71,s.NextSpores>s.Clock?24:49,70,70};

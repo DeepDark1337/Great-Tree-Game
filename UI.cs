@@ -24,11 +24,8 @@ partial class Game {
  Panel(x,y,w,42,14,bright?0xf1cd89:0x493545,bright?0xffe7ac:0x976b54);
  Label(str,x,y,w,17,bright?Ink:White,true,42);Hit(x,y,w,42,a1);
  }
- void Hud(){
- Panel(25,24,294,87,31);Oval(Trim,70,67,76,76);Oval(0x56404b,70,67,71,71);g.DrawImage(portrait,35,32,71,71);
- Label("День "+(1+(int)(s.Clock/24))+"   ·   "+((int)s.Hour).ToString("00")+":"+((int)(s.Hour%1*60)).ToString("00"),122,32,190,20,Gold);
- Line(0x665465,131,81,284,81,19);Line(0x26877b,131,81,131+1.53*s.Energy,81,17);
- Label(((int)s.Energy)+" / 100",120,67,177,15,White,true);
+ void DrawHudBase(){
+ Panel(25,24,294,87,31);Oval(Trim,70,67,76,76);Oval(0x56404b,70,67,71,71);Stamp(301,portrait,35,32,71,71);
  Panel(344,28,119,46,21);Oval(0xefad4e,369,51,26,26);Oval(0xffdb79,369,51,18,18);Label(s.Bag.Gold.ToString(),392,35,68,19);
  Button("Карта  M",1009,25,120,()=>Menu("map"));Button("Журнал  J",1138,25,139,()=>Menu("journal"));Button("Меню",1286,25,124,()=>Menu("pause"));
  Panel(1075,82,335,109,17,0xffe6ba,0x8b624e,241);
@@ -50,6 +47,13 @@ partial class Game {
  if(i>0&&i<6){Oval(Ink,x+22,773,24,22);Label(s.Bag.Seeds[i-1].ToString(),x+7,761,30,14,Gold,true);}
  Hit(x-37,714,74,77,()=>SelectSlot(k));
  }
+ Panel(423,649,594,43,20,Ink,Trim,216);
+ }
+ void Hud(){
+ DrawHudTiles();
+ Label("День "+(1+(int)(s.Clock/24))+"   ·   "+((int)s.Hour).ToString("00")+":"+((int)(s.Hour%1*60)).ToString("00"),122,32,190,20,Gold);
+ Line(0x665465,131,81,284,81,19);Line(0x26877b,131,81,131+1.53*s.Energy,81,17);
+ Label(((int)s.Energy)+" / 100",120,67,177,15,White,true);
  int id=hover>=0?hover:Island.Nearest(s.X,s.Y);
  string msg="";
  if(ttl>0)msg=note;
@@ -60,7 +64,7 @@ partial class Game {
  else{var b=s.Beds[id];msg=b.Kind<0?"Свободная грядка  ·  семена [2–6]":Book.Plants[b.Kind].Name+"  ·  "+(b.Ripe?"собрать":!b.Water?"нужна лейка [1]":(int)(100*b.Age/Book.Plants[b.Kind].Time)+" %");}
  msg=(hover>=0?"ЛКМ":"["+((Keys)s.Bind[4])+"]")+"   "+msg;}
  else msg="ЛКМ   Идти к цели      •      Пробел   Действие";
- Panel(423,649,594,43,20,Ink,Trim,216);Label(msg,433,649,574,17,White,true,43);
+ Label(msg,433,649,574,17,White,true,43);
  }
  void Overlay(){
  using(var b=new SolidBrush(RGB(0x141126,135)))g.FillRectangle(b,0,0,1440,810);
@@ -114,15 +118,17 @@ partial class Game {
  Button(s.Fast?"Быстрый шаг":"Обычный шаг",674,301,256,()=>s.Fast=!s.Fast);
  Label(bind<0?"Управление   •   нажми на клавишу для замены":"Нажми свободную букву A–Z, кроме I, J, M, O. Отмена — Esc",350,372,747,18,Mint);
  for(int i=0;i<5;i++){int k=i;Button(new[]{"Вверх","Влево","Вниз","Вправо","Действие"}[i]+"   "+(Keys)s.Bind[i],349+i*151,420,141,()=>bind=k,bind==k);}
- Label("1   Лейка      2–6   Семена      7   Корзина      8 / I   Рюкзак      J   Дневник",349,486,760,17);
+ Label("F3   FPS     1   Лейка      2–6   Семена      7   Корзина      8 / I   Рюкзак      J   Дневник",349,486,760,17);
  Label("ЛКМ   Подойти и действовать      ПКМ   Отмена      Пробел   Действие",349,523,761,17);
  Button("Продолжить",349,588,217,Dismiss,true);Button("Сохранить",580,588,205,()=>{if(SaveNow())Say("Прогресс сохранён");});Button("Сохранить и выйти",799,588,287,Close);
  Label(ttl>0?note:"Автосохранение каждые 25 секунд игры",349,653,752,16,Gold);
  }
  }
- protected override void OnPaint(PaintEventArgs e){
- g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
- float f=ScaleGame;g.TranslateTransform(ClientSize.Width/2f-720*f,ClientSize.Height/2f-405*f);g.ScaleTransform(f,f);g.SetClip(new Rectangle(0,0,1440,810));
- buttons.Clear();Scene();if(placing>=0){Placement();return;}Hud();if(page!=""){buttons.Clear();Overlay();}
+ void PaintScene(){
+ long begin=measuring?System.Diagnostics.Stopwatch.GetTimestamp():0;
+ buttons.Clear();Scene();
+ if(measuring){long now=System.Diagnostics.Stopwatch.GetTimestamp();sceneTicks+=now-begin;begin=now;paintCount++;}
+ if(placing>=0){Placement();return;}Hud();if(showFps&&page==""){Panel(481,28,100,42);Label(fpsText,481,28,100,17,Mint,true,42);}if(page!=""){buttons.Clear();Overlay();}
+ if(measuring)hudTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-begin;
  }
 }

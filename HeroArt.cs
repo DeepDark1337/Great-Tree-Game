@@ -56,12 +56,10 @@ partial class Game {
  void DrawHero(){
   int pose=hero.Pose;
   Shadow(s.X,s.Y,60-hero.Lift);
-  var saved=g.Save();
-  g.TranslateTransform((float)s.X,(float)(s.Y-hero.Lift));
   float breath=hero.Action==Gesture.None&&!hero.Walking?(float)Math.Sin(hero.Idle*2.6)*.006f:0;
-  g.ScaleTransform(hero.Mirror?-.5f:.5f,.5f+breath);
-  g.DrawImage(heroFrames[pose],-128,-238,256,248);
-  g.Restore(saved);
+  float scale=.5f+breath;
+  Stamp(600+pose,heroFrames[pose],(float)s.X+(hero.Mirror?64:-64),
+   (float)(s.Y-hero.Lift)-238*scale,hero.Mirror?-128:128,248*scale);
   TrailLight(pose);
   if(pose==19)WaterStream();
   if(hero.Action==Gesture.Plant&&hero.Time>=.25&&hero.Time<.51){

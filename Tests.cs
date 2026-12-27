@@ -16,7 +16,9 @@ partial class Game{
  try{
  Storage.Original=Path.GetFullPath("old.xml");Storage.FileName=Path.GetFullPath("test.xml");File.WriteAllText("checks.txt","");
  var game=new Game(new Save());
- game.Shown+=(o,e)=>game.BeginInvoke(new Action(()=>{try{game.PlayTest();}catch(Exception ex){File.AppendAllText("checks.txt",ex.ToString());}game.Close();}));
+ game.Shown+=(o,e)=>game.BeginInvoke(new Action(()=>{try{
+  if(Environment.GetCommandLineArgs().Contains("--timing")){game.StartTiming();return;}
+  game.PlayTest();}catch(Exception ex){File.AppendAllText("checks.txt",ex.ToString());}game.Close();}));
  Application.Run(game);
  }catch(Exception ex){File.AppendAllText("checks.txt",ex.ToString());}
  }
@@ -25,7 +27,13 @@ partial class Game{
  OnMouseDown(new MouseEventArgs(MouseButtons.Left,1,(int)(ClientSize.Width/2+(x-720)*ScaleGame),(int)(ClientSize.Height/2+(y-405)*ScaleGame),0));
  }
  void PlayTest(){
- timer.Stop();if(Environment.GetCommandLineArgs().Contains("--visual")){CheckLight();return;}CheckMotion();CheckHero();if(Environment.GetCommandLineArgs().Contains("--hero")){HeroFrames();return;}if(Environment.GetCommandLineArgs().Contains("--pen")){PenFrames();return;}Check(Visible&&Environment.Is64BitProcess,"x64 window");CheckLandmarks();Snap("intro");ClickAt(721,661);Check(!s.Intro&&page=="","intro button");Snap("start");CheckNightViews();
+ if(Environment.GetCommandLineArgs().Contains("--bench")){Benchmark();return;}if(Environment.GetCommandLineArgs().Contains("--visual")){CheckLight();return;}CheckMotion();CheckHero();if(Environment.GetCommandLineArgs().Contains("--hero")){HeroFrames();return;}if(Environment.GetCommandLineArgs().Contains("--pen")){PenFrames();return;}Check(Visible&&Environment.Is64BitProcess,"x64 window");CheckLandmarks();Snap("intro");ClickAt(721,661);Check(!s.Intro&&page=="","intro button");Snap("start");CheckNightViews();
+ OnKeyDown(new KeyEventArgs(Keys.F3));OnKeyUp(new KeyEventArgs(Keys.F3));Check(showFps,"FPS counter on");
+ OnKeyDown(new KeyEventArgs(Keys.F3));OnKeyUp(new KeyEventArgs(Keys.F3));Check(!showFps,"FPS counter off");
+ RenderWindow();var priorHud=hudTiles[2];var baseLayer=scenery;
+ RenderWindow();Check(priorHud==hudTiles[2]&&buttons.Count==hudHits.Length,"reuse HUD and hit targets");
+ SelectSlot(3);RenderWindow();Check(priorHud!=hudTiles[2]&&baseLayer==scenery,"slot change keeps scenery");
+ SelectSlot(1);ttl=0;
  ClickAt(595,754);Check(s.Slot==2,"toolbar");
  ClickAt(1007,755);Check(page=="bag","bag");Dismiss();
  var demo=new Save();demo.Beds[0].Kind=0;demo.Beds[0].Water=true;demo.Clock=21;

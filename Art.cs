@@ -30,11 +30,6 @@ partial class Game {
  static Color RGB(int c,int op=255){return Color.FromArgb(Math.Max(0,Math.Min(255,op)),Color.FromArgb(c));}
  void Oval(int c,double x,double y,double w,double h,int op=255){using(var b=new SolidBrush(RGB(c,op)))g.FillEllipse(b,(float)(x-w/2),(float)(y-h/2),(float)w,(float)h);}
  void Line(int c,double x,double y,double X,double Y,float width,int op=255){using(var p=new Pen(RGB(c,op),width){StartCap=LineCap.Round,EndCap=LineCap.Round})g.DrawLine(p,(float)x,(float)y,(float)X,(float)Y);}
- void Glow(double x,double y,int radius,int c,int op){
- if(op<=0)return;
- using(var p=new GraphicsPath()){p.AddEllipse((float)x-radius,(float)y-radius,2*radius,2*radius);
- using(var b=new PathGradientBrush(p){CenterColor=RGB(c,op),SurroundColors=new[]{RGB(c,0)}})g.FillPath(b,p);}
- }
  // Prefilter small artwork once so fine ink lines don't sparkle as the camera scales.
  readonly Dictionary<int,Bitmap> scaled=new Dictionary<int,Bitmap>();
  Bitmap Miniature(int id,int h){
@@ -54,7 +49,7 @@ partial class Game {
  void Sprite(int i,double x,double y,double height,bool flip=false){
  int h=(int)height,w=(int)(height*a[i].Width/a[i].Height);
  var im=Miniature(i,(int)(height*1.35));
- g.DrawImage(im,new Rectangle((int)x+(flip?w/2:-w/2),(int)y-h,flip?-w:w,h));
+ Stamp(i,im,(int)x+(flip?w/2:-w/2),(int)y-h,flip?-w:w,h);
  }
  void Crop(int i){
  var p=Island.Spots[i];var b=s.Beds[i];if(b.Kind<0)return;
@@ -79,14 +74,13 @@ partial class Game {
  }
  void Scene(){
  if(s.Realm>1){RealmScene();return;}if(s.Forest){ForestScene();return;}
- g.DrawImage(land,0,0,1440,810);
+ long begin=measuring?System.Diagnostics.Stopwatch.GetTimestamp():0;
+ BackgroundLayer();
  for(int j=0;j<12;j++){double q=(t*.45+j*.126)%1;Oval(0xe6feff,150+q*178+Math.Cos(j*12)*26,613+q*74+Math.Sin(j*7)*14,8,3,170);}
- Grounded(0,550,350,315);
- Grounded(1,266,355,199);
- Grounded(2,1150,363,232);
- PathsAndPen();
- for(int i=0;i<8;i++)Plot(i);
+ for(int i=0;i<8;i++)Plot(i,s.Beds[i].Water);
  FlowerBorders();
+ if(hover>=0&&hover<8)HighlightPlot(hover);
+ if(measuring)groundTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-begin;
  var order=new List<KeyValuePair<double,Action>>();
  Action<double,Action> add=(y,f)=>order.Add(new KeyValuePair<double,Action>(y,f));
  for(int i=0;i<8;i++){int id=i;add(Island.Spots[i].Y+12,()=>Crop(id));}

@@ -103,6 +103,10 @@ night hero on map 0 at 1280 True
 night hero on map 0 at 960 True
 night hero on map 0 at 1600 True
 night hero on map 0 at 1920 True
+FPS counter on True
+FPS counter off True
+reuse HUD and hit targets True
+slot change keeps scenery True
 toolbar True
 bag True
 local moon True

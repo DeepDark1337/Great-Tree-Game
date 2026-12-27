@@ -67,7 +67,8 @@ partial class Game{
  if(r==5){Decorate();
  if(s.Festival==(int)(s.Clock/24)){
  Fly(1,582,201,81,31,34,2.4);
- for(int j=0;j<7;j++)Sprite(new[]{6,7,21,22,30,31,32}[j],475+82*j,453+Math.Sin(t*3+j)*14,69);}
+ FestivalAnimals();
+ for(int j=4;j<7;j++)Sprite(26+j,475+82*j,453+Math.Sin(t*3+j)*14,69);}
  }
  bool hero=false;
  foreach(int i in Enumerable.Range(0,5).OrderBy(i=>Island.Spots[i].Y)){

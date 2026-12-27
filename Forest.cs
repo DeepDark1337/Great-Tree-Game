@@ -55,9 +55,6 @@ partial class Game {
  if(id==2){for(int k=0;k<4;k++)Oval(0xa5ffff,p.X+Math.Sin(t*2+k)*25,p.Y-37-((t+k*.25)%1)*45,3,5);}
 
  });}
- for(int i=2;i<4;i++){int k=i;if(!s.Pets[k].Home)continue;
- add(k==2?365:570,()=>{double x=(k==2?870:420)+75*Math.Sin(t*.6+k),y=(k==2?366:568)+6*Math.Sin(t*3);
- Shadow(x,y,51);Sprite(19+k,x,y-(k==2?20:0),63,Math.Cos(t*.6+k)<0);});}
  }
  void Placement(){
  for(int i=0;i<4;i++){var p=Expansion.Lots[i];bool used=s.Sites.Contains(i);
@@ -71,18 +68,19 @@ partial class Game {
  using(var shade=new SolidBrush(RGB(0x161537,s.Song?24:80)))g.FillRectangle(shade,0,0,1440,810);
  ForestGarden();
  for(int j=0;j<12;j++){double x=1242+Math.Sin(j*17)*17,y=409+(j*43+t*140)%106;Line(0xa9e4ff,x,y,x-4,y+14,2,68);}
- int[] icons={2,23,24,24,24,24,21,22};int[] h={186,132,73,77,74,53,70,70};
+ int[] icons={2,23,24,24,24,24};int[] h={186,132,73,77,74,53,70,70};
  bool drawn=false;
  foreach(int i in Enumerable.Range(0,8).OrderBy(k=>Island.Woods[k].Y)){
  var p=Island.Woods[i];int x=p.X,y=p.Y;
  if(!drawn&&s.Y<y){ForestPlayer();drawn=true;}
- Shadow(x,y,h[i]);if(i>=2&&i<=4){
+ if(i>=6){ShowForestPet(i-4,x,y);}
+ else Shadow(x,y,h[i]);if(i>=2&&i<=4){
  int c=new[]{0xff713d,0x69dbff,0xffda51}[i-2];bool lit=s.Song||(i==3&&s.Sequence>0)||(i==4&&s.Sequence>1);
  Glow(x,y-31,91,c,lit?255:119);
  Panel(x-55,y+5,110,30,14,Ink,c);
  Label(Island.ForestLabels[i],x-55,y+5,110,16,c,true,30);
  if(lit)Label("♫",x-25,y-121+Math.Sin(t*4)*6,50,27,Gold,true);}
- Sprite(icons[i],x,y-(i>=6?Math.Abs(Math.Sin(t*2))*9:0),i==5&&s.NextSpores>s.Clock?21:h[i],i==7);
+ if(i<6)Sprite(icons[i],x,y,i==5&&s.NextSpores>s.Clock?21:h[i]);
  if(i==0)Glow(x,y-72,80,0x9880ff,177);
  if((hover==i&&i>=6)||i==1||i==5){string str=i==1?"Нева":i==5?"Споры":Book.Pets[i-4];
  Panel(x-48,y+3,96,27,12,Ink,Trim);Label(str,x-48,y+3,96,15,White,true,27);}

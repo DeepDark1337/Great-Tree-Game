@@ -25,7 +25,7 @@ partial class Game{
  OnMouseDown(new MouseEventArgs(MouseButtons.Left,1,(int)(ClientSize.Width/2+(x-720)*ScaleGame),(int)(ClientSize.Height/2+(y-405)*ScaleGame),0));
  }
  void PlayTest(){
- timer.Stop();Check(Visible&&Environment.Is64BitProcess,"x64 window");Snap("intro");ClickAt(721,661);Check(!s.Intro&&page=="","intro button");Snap("start");
+ timer.Stop();CheckMotion();if(Environment.GetCommandLineArgs().Contains("--pen")){PenFrames();return;}Check(Visible&&Environment.Is64BitProcess,"x64 window");Snap("intro");ClickAt(721,661);Check(!s.Intro&&page=="","intro button");Snap("start");
  ClickAt(595,754);Check(s.Slot==2,"toolbar");
  ClickAt(1007,755);Check(page=="bag","bag");Dismiss();
  var demo=new Save();demo.Beds[0].Kind=0;demo.Beds[0].Water=true;demo.Clock=21;

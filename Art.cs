@@ -9,7 +9,7 @@ partial class Game {
  Graphics g;Bitmap land;Bitmap[] a=new Bitmap[38];Bitmap portrait;
  Bitmap Read(string name){using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))using(var im=new Bitmap(stream))return new Bitmap(im);}
  void LoadArt(){
- LoadWildlife();a[37]=Read("isle");
+ LoadAnimalFrames();LoadWildlife();a[37]=Read("isle");
  Disposed+=(sender,args)=>{foreach(var item in scaled.Values)item.Dispose();};
  LoadExpansion();using(var bg=Read("land"))land=new Bitmap(bg,1440,810);
  int[][] boxes={
@@ -83,26 +83,11 @@ partial class Game {
  if(b.Kind==5&&s.Sun>.35&&!Expansion.Covered(s,i))Label("z Z",x-10,y-68,44,17,White,true);
  if((b.Kind==2||b.Kind==6)&&k>.3)Label("♫",x+17,y-60-16*Math.Sin(t),30,21,Gold,true);
  }
- void Critter(int i){
- var pet=s.Pets[i];double z=t*(i==0?1.4:.8);
- bool sleep=s.Sun<.16&&s.Climate[3]<35;
- double x=(i==0?343:480)+(sleep?0:Math.Sin(z)*41),y=466+Math.Cos(z*.7)*7;
- if(pet.Home&&!sleep){
- double f=.5+.5*Math.Sin(z*.29);
- if(i==0){x+=Math.Min(f*2,1)*(408-x)+Math.Max(0,f-.5)*365;y+=Math.Min(1,f*2)*95;}
- else{x+=f*385;y-=f*89;}
- }
- pet.X=x;pet.Y=y;
- Shadow(x,y,65);Sprite(6+i,x,y-(sleep?0:i==0?Math.Max(0,Math.Sin(t*8))*9:12+6*Math.Sin(t*3)),i==0?60:68,Math.Cos(z)<0);
- if(sleep||pet.Gifts>0)Label(sleep?"z Z":"+ шерсть",x-49,y-98,98,16,Gold,true);
- }
  void Ecology(int zone,double[] v){
- double x=zone==0?690:1050;
  if(v[4]>26){
  double up=Math.Min(60,(v[4]-26)*1.2);
  Sprite(37,zone==0?99:1341,723-up+Math.Sin(t*.9+zone)*5,98);
  }
- if(v[0]>72)for(int j=0;j<5;j++)using(var pen=new Pen(RGB(new[]{0xff8175,0xffcb74,0xf5fa89,0x92ffd9,0x95bbff}[j],(int)((v[0]-72)*5)),5))g.DrawArc(pen,(float)x-179+j*5,138+j*5,358-10*j,240-10*j,190,160);
  }
  void Scene(){
  if(s.Realm>1){RealmScene();return;}if(s.Forest){ForestScene();return;}
@@ -121,7 +106,7 @@ partial class Game {
  var order=new List<KeyValuePair<double,Action>>();
  Action<double,Action> add=(y,f)=>order.Add(new KeyValuePair<double,Action>(y,f));
  for(int i=0;i<8;i++){int id=i;add(Island.Spots[i].Y+12,()=>Crop(id));}
- add(515,()=>{Fence(267,515,1);Fence(474,515,1);});add(520,()=>{Critter(0);Critter(1);});
+ add(515,()=>{Fence(267,515,1);Fence(474,515,1);});QueueAnimals(add);
  add(s.Y,()=>{Shadow(s.X,s.Y,67);int step=(int)(walk/19)%4;if(s.Sun>=.95)Sprite(moving&&step%2==1?(step==1?4:5):3,s.X,s.Y-(moving?Math.Abs(Math.Sin(walk/12))*5:0),118+Math.Sin(t*3)*1.1,facing<0);});
  int[] lamps={190,557,1184};int[] ly={529,615,473};
  for(int j=0;j<3;j++){int k=j;add(ly[k],()=>{Shadow(lamps[k]-12,ly[k],50);Sprite(8,lamps[k],ly[k],104);});}

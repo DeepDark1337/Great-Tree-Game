@@ -1,3 +1,15 @@
+route and reversal 0 True
+jump, grounded grooming and eight poses True
+route and reversal 1 True
+wingbeats and landing 1 True
+rest after landing 1 True
+route and reversal 2 True
+wingbeats and landing 2 True
+rest after landing 2 True
+route and reversal 3 True
+fox strides and sniff True
+rest after landing 3 True
+rabbit stays in pen before taming True
 x64 window True
 intro button True
 toolbar True

@@ -36,6 +36,7 @@ partial class Game:Form {
  if(page!=""||placing>=0)return;
  auto+=dt;if(auto>25)SaveNow();
  Garden.Tick(s,dt);
+ AdvanceAnimals(dt);
  double dx=(Held(3,Keys.Right)?1:0)-(Held(1,Keys.Left)?1:0),dy=(Held(2,Keys.Down)?1:0)-(Held(0,Keys.Up)?1:0);
  if(dx!=0||dy!=0)CancelRoute();
  double speed=(s.Fast?370:252)*dt;
@@ -74,7 +75,7 @@ partial class Game:Form {
  Garden.Story(s);if(s.Stage!=before)SaveNow();
  }
  int PickWorld(int x,int y){if(s.Forest)return Island.Pick(x,y);
- for(int i=0;i<2;i++){var pet=s.Pets[i];if(pet.Home&&Math.Abs(pet.X-x)<27&&Math.Abs(pet.Y-y-32)<30&&Island.Pick(x,y)<0)return 11+i;}
+ for(int i=0;i<2;i++){var pet=s.Pets[i];if(pet.Home&&Math.Abs(pet.X-x)<30&&Math.Abs(pet.Y-y-28)<31&&Island.Pick(x,y)<0)return 11+i;}
  return Island.Pick(x,y);
  }
  void Go(int x,int y){

@@ -1,0 +1,65 @@
+x64 window True
+intro button True
+toolbar True
+bag True
+local moon True
+dew True
+reversible True
+no negative inventory True
+no debt True
+collisions True
+keyboard True
+route 0 True
+plant True
+route 0 True
+water True
+route 0 True
+harvest True
+route 11 True
+rabbit True
+route 0 True
+route 0 True
+water 0 True
+route 1 True
+route 1 True
+water 1 True
+route 2 True
+route 2 True
+water 2 True
+route 3 True
+route 3 True
+water 3 True
+route 4 True
+route 4 True
+water 4 True
+route 5 True
+route 5 True
+water 5 True
+route 6 True
+route 6 True
+water 6 True
+route 7 True
+route 7 True
+water 7 True
+harmony True
+route 10 True
+awaken True
+route 9 True
+shop True
+route 8 True
+home True
+sleep True
+route 1 True
+route 12 True
+sheep True
+route 3 True
+trade True
+save True
+reload True
+backup True
+journal click 1280 True
+journal click 960 True
+journal click 1600 True
+journal click 1920 True
+fullscreen True
+PASS

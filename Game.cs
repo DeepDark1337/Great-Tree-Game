@@ -1,0 +1,113 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+using System.Diagnostics;
+using System.Linq;
+using System.Collections.Generic;
+using System.IO;
+partial class Game:Form {
+ Save s;Timer timer=new Timer();Stopwatch watch=Stopwatch.StartNew();
+ double t,last,auto,ttl,walk,water;int facing=1,target=-1,hover=-1,wet,bind=-1;
+ string page="",note="";bool moving;
+ HashSet<Keys> down=new HashSet<Keys>();Queue<Point> path=new Queue<Point>();
+ static Size[] sizes={new Size(1280,720),new Size(960,540),new Size(1600,900),new Size(1920,1080)};
+ float ScaleGame{get{return Math.Min(ClientSize.Width/1440f,ClientSize.Height/810f);}}
+ public Game(Save state){
+ s=state;Text="Осколки Великого Древа   •   Ласточкина высота";DoubleBuffered=true;BackColor=Color.Black;StartPosition=FormStartPosition.CenterScreen;MinimumSize=new Size(800,490);
+ LoadArt();ApplySize();page=s.Intro?"intro":"";
+ timer.Interval=16;timer.Tick+=(a,b)=>{double n=watch.Elapsed.TotalSeconds;double dt=Math.Min(.1,n-last);last=n;UpdateGame(dt);Invalidate();};
+ Shown+=(a,b)=>timer.Start();
+ Deactivate+=(a,b)=>{down.Clear();if(page=="")Menu("pause");};
+ FormClosing+=(a,b)=>{if(!SaveNow()&&MessageBox.Show("Не удалось записать прогресс. Всё равно выйти?","Сохранение",MessageBoxButtons.YesNo)!=DialogResult.Yes)b.Cancel=true;};
+ }
+ void ApplySize(){
+ WindowState=FormWindowState.Normal;FormBorderStyle=s.Full?FormBorderStyle.None:FormBorderStyle.Sizable;
+ if(s.Full){Bounds=Screen.FromControl(this).Bounds;}else{
+ var r=Screen.FromControl(this).WorkingArea;var d=sizes[s.Size];float f=Math.Min(1,Math.Min((r.Width-24f)/d.Width,(r.Height-56f)/d.Height));ClientSize=new Size((int)(d.Width*f),(int)(d.Height*f));CenterToScreen();}
+ }
+ bool SaveNow(){try{Storage.Write(s);auto=0;return true;}catch(Exception ex){Say("Ошибка сохранения • "+ex.Message);return false;}}
+ void Say(string msg){note=msg;ttl=3.2;}
+ void CancelRoute(){path.Clear();target=-1;}
+ new void Menu(string p){page=p;timer.Interval=p==""?16:75;bind=-1;CancelRoute();down.Clear();moving=false;hover=-1;}
+ void Dismiss(){if(page=="intro"){s.Intro=false;SaveNow();}Menu("");}
+ bool Held(int i,Keys k){return down.Contains((Keys)s.Bind[i])||down.Contains(k);}
+ void UpdateGame(double dt){
+ t+=dt;ttl-=dt;water-=dt;
+ if(page!="")return;
+ auto+=dt;if(auto>25)SaveNow();
+ Garden.Tick(s,dt);
+ double dx=(Held(3,Keys.Right)?1:0)-(Held(1,Keys.Left)?1:0),dy=(Held(2,Keys.Down)?1:0)-(Held(0,Keys.Up)?1:0);
+ if(dx!=0||dy!=0)CancelRoute();
+ double speed=(s.Fast?370:252)*dt;
+ moving=false;
+ if(path.Count>0){Point p=path.Peek();dx=p.X-s.X;dy=p.Y-s.Y;speed=Math.Min(speed,Math.Sqrt(dx*dx+dy*dy));}
+ double len=Math.Sqrt(dx*dx+dy*dy);
+ if(len>0){
+ if(Math.Abs(dx)>.1)facing=dx>0?1:-1;
+ dx*=speed/len;dy*=speed/len;
+ if(Island.Free(s.X+dx,s.Y+dy)){s.X+=dx;s.Y+=dy;moving=true;}
+ else if(path.Count>0)CancelRoute();
+ else{if(dx!=0&&Island.Free(s.X+dx,s.Y)){s.X+=dx;moving=true;}if(dy!=0&&Island.Free(s.X,s.Y+dy)){s.Y+=dy;moving=true;}}
+ if(moving)walk+=speed;
+ }
+ if(path.Count>0&&Island.Dist(s.X,s.Y,path.Peek())<.5)path.Dequeue();
+ if(path.Count==0&&target>=0){int i=target;target=-1;Act(i);}
+ }
+ void Act(int i){
+ if(i<0||Island.Dist(s.X,s.Y,Island.Spots[i])>116){Say("Подойди ближе или щёлкни по объекту");return;}
+ int before=s.Stage;
+ if(i<8){
+ bool pour=s.Slot==0&&s.Beds[i].Kind>=0&&!s.Beds[i].Water;
+ Say(Garden.Use(s,i));if(pour&&s.Beds[i].Water){water=.7;wet=i;}
+ }else if(i==8)Menu("home");
+ else if(i==9)Menu("shop");
+ else if(i==10){
+ if(s.Stage==5){s.Stage=6;s.LightShow=6;s.Bag.Gold+=35;Menu("win");}
+ else Say(s.Stage==6?"За аркой пока слышен только ветер":"Арка спит. "+Book.Hints[s.Stage]);}
+ else Say(Garden.Feed(s,i-11));
+ Garden.Story(s);if(s.Stage!=before)SaveNow();
+ }
+ int PickWorld(int x,int y){
+ for(int i=0;i<2;i++){var pet=s.Pets[i];if(pet.Home&&Math.Abs(pet.X-x)<27&&Math.Abs(pet.Y-y-32)<30&&Island.Pick(x,y)<0)return 11+i;}
+ return Island.Pick(x,y);
+ }
+ void Go(int x,int y){
+ target=PickWorld(x,y);
+ Point dest=target<0?new Point(x,y):Island.Spots[target];
+ path=Island.Route(s.X,s.Y,dest,target>=0);
+ }
+ Point MouseWorld(MouseEventArgs e){float f=ScaleGame;return new Point((int)((e.X-ClientSize.Width/2)/f+720),(int)((e.Y-ClientSize.Height/2)/f+405));}
+ protected override void OnMouseMove(MouseEventArgs e){
+ var p=MouseWorld(e);hover=page==""?PickWorld(p.X,p.Y):-1;
+ Cursor=hover>=0||buttons.Any(b=>b.Key.Contains(p))?Cursors.Hand:Cursors.Default;
+ }
+ protected override void OnMouseDown(MouseEventArgs e){
+ if(e.Button==MouseButtons.Right){if(page!="")Dismiss();else CancelRoute();return;}
+ Point p=MouseWorld(e);foreach(var b in buttons.AsEnumerable().Reverse())if(b.Key.Contains(p)){b.Value();return;}
+ if(page=="")Go(p.X,p.Y);
+ }
+ protected override bool IsInputKey(Keys k){return true;}
+ protected override void OnKeyUp(KeyEventArgs e){down.Remove(e.KeyCode);}
+ protected override void OnKeyDown(KeyEventArgs e){
+ var k=e.KeyCode;if(!down.Add(k))return;
+ if(bind>=0){if(k==Keys.Escape)bind=-1;else if(k>=Keys.A&&k<=Keys.Z&&!new[]{Keys.M,Keys.I,Keys.J,Keys.O}.Contains(k)&&!s.Bind.Contains((int)k)){s.Bind[bind]=(int)k;bind=-1;}return;}
+ if(k==Keys.F11){s.Full=!s.Full;ApplySize();return;}
+ if(k==Keys.Escape){if(page=="")Menu("pause");else Dismiss();return;}
+ if(k==Keys.I||k==Keys.J||k==Keys.M||k==Keys.O){if(page=="intro")return;string p=k==Keys.I?"bag":k==Keys.J?"journal":k==Keys.M?"map":"pause";Menu(page==p?"":p);return;}
+ if(page!=""){if(k==Keys.Enter||k==Keys.Space)Dismiss();return;}
+ if(k>=Keys.D1&&k<=Keys.D8)SelectSlot(k-Keys.D1);
+ if((int)k==s.Bind[4]||k==Keys.Space){CancelRoute();Act(Island.Nearest(s.X,s.Y));}
+ }
+ void SelectSlot(int i){if(i==7){Menu("bag");return;}s.Slot=i;Say(i==0?"Лейка   ·   вода из родника":i==6?"Корзина   ·   сбор урожая":Book.Plants[i-1].Name);}
+ [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool SetProcessDPIAware();
+ [STAThread]static void Main(string[] args){
+ SetProcessDPIAware();Application.EnableVisualStyles();
+ if(args.Contains("--test")){var testPath=Path.Combine(Path.GetTempPath(),"GroveTest-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(testPath);Environment.CurrentDirectory=testPath;RunTests();return;}
+ using(var mutex=new System.Threading.Mutex(true,"GreatTreeShards_01",out unique)){
+ if(!unique){MessageBox.Show("Игра уже открыта.");return;}
+ try{Application.Run(new Game(Storage.Read()));}catch(Exception e){MessageBox.Show(e.Message,"Осколки Великого Древа");}}
+ }
+ static bool unique;
+}
+
+
